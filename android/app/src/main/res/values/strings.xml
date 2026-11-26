@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Just Steps</string>
+    <string name="today_steps">Dzisiejsze kroki</string>
+    <string name="status_sensor">Licznik kroków (sensor)</string>
+    <string name="status_mock">Brak sensora — tryb demo/mock</string>
+    <string name="status_permission">Potrzebne uprawnienie ACTIVITY_RECOGNITION</string>
+    <string name="add_demo">Dodaj +100 (demo)</string>
+</resources>
