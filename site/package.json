@@ -1,0 +1,7 @@
+{
+  "name": "just-steps-marketing-site",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"console.log('static site; no compile step')\""
+  }
+}

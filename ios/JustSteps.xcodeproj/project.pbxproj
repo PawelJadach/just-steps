@@ -10,6 +10,8 @@
 		B10000000000000000000001 /* JustStepsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* JustStepsApp.swift */; };
 		B10000000000000000000002 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* HomeView.swift */; };
 		B10000000000000000000003 /* StepStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* StepStore.swift */; };
+		B10000000000000000000004 /* JustepsMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* JustepsMark.swift */; };
+		B10000000000000000000005 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* Theme.swift */; };
 		B1000000000000000000000A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000A /* Assets.xcassets */; };
 		B1000000000000000000004A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000004A /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -18,6 +20,8 @@
 		F10000000000000000000001 /* JustStepsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustStepsApp.swift; sourceTree = "<group>"; };
 		F10000000000000000000002 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		F10000000000000000000003 /* StepStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepStore.swift; sourceTree = "<group>"; };
+		F10000000000000000000004 /* JustepsMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustepsMark.swift; sourceTree = "<group>"; };
+		F10000000000000000000005 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		F1000000000000000000000A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F10000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F1000000000000000000004A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -49,6 +53,8 @@
 				F10000000000000000000001 /* JustStepsApp.swift */,
 				F10000000000000000000002 /* HomeView.swift */,
 				F10000000000000000000003 /* StepStore.swift */,
+				F10000000000000000000004 /* JustepsMark.swift */,
+				F10000000000000000000005 /* Theme.swift */,
 				F1000000000000000000000A /* Assets.xcassets */,
 				F10000000000000000000011 /* Info.plist */,
 				F1000000000000000000004A /* PrivacyInfo.xcprivacy */,
@@ -138,6 +144,8 @@
 				B10000000000000000000001 /* JustStepsApp.swift in Sources */,
 				B10000000000000000000002 /* HomeView.swift in Sources */,
 				B10000000000000000000003 /* StepStore.swift in Sources */,
+				B10000000000000000000004 /* JustepsMark.swift in Sources */,
+				B10000000000000000000005 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -198,7 +206,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JustSteps/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Just Steps";
+				INFOPLIST_KEY_CFBundleDisplayName = Justeps;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -223,7 +231,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JustSteps/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Just Steps";
+				INFOPLIST_KEY_CFBundleDisplayName = Justeps;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

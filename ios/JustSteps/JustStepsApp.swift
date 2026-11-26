@@ -8,6 +8,7 @@ struct JustStepsApp: App {
         WindowGroup {
             HomeView()
                 .environmentObject(steps)
+                .preferredColorScheme(.light)
         }
     }
 }

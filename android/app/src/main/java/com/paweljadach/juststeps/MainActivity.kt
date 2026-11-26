@@ -48,8 +48,8 @@ class MainActivity : ComponentActivity() {
             val isMock by model.isMock.collectAsState()
             val status by model.statusLabel.collectAsState()
 
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
+            JustepsTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = JustepsColor.bg) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -57,25 +57,24 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(
-                            text = "Just Steps",
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        JustepsMark(size = 40.sp)
                         Text(
                             text = stringResource(R.string.today_steps),
                             style = MaterialTheme.typography.titleMedium,
+                            color = JustepsColor.muted,
                             modifier = Modifier.padding(top = 16.dp),
                         )
                         Text(
                             text = steps.toString(),
                             fontSize = 64.sp,
                             fontWeight = FontWeight.SemiBold,
+                            color = JustepsColor.ink,
                             modifier = Modifier.padding(vertical = 8.dp),
                         )
                         Text(
                             text = status,
                             style = MaterialTheme.typography.bodySmall,
+                            color = JustepsColor.muted,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )

@@ -5,20 +5,20 @@ struct HomeView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Just Steps")
-                .font(.largeTitle.weight(.bold))
+            JustepsMark(size: 40)
 
             Text("Dzisiejsze kroki")
                 .font(.headline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(JustepsColor.muted)
 
             Text("\(steps.todaySteps)")
                 .font(.system(size: 64, weight: .semibold, design: .rounded))
+                .foregroundStyle(JustepsColor.ink)
                 .monospacedDigit()
 
             Text(steps.statusLabel)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(JustepsColor.muted)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
 
@@ -27,10 +27,12 @@ struct HomeView: View {
                     steps.addMockSteps(100)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(JustepsColor.primary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()
+        .background(JustepsColor.bg.ignoresSafeArea())
         .onAppear { steps.start() }
     }
 }

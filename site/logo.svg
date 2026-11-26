@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-label="Justeps">
+  <!-- Wordmark: Ju + stacked st/st + eps → Justeps / Just Steps play -->
+  <text x="0" y="44" font-family="Segoe UI, system-ui, sans-serif" font-size="40" font-weight="700" fill="#1A2420">Ju</text>
+  <g font-family="Segoe UI, system-ui, sans-serif" font-size="18" font-weight="700" fill="#1F6B56" text-anchor="middle">
+    <text x="78" y="28">st</text>
+    <text x="78" y="48">st</text>
+  </g>
+  <text x="96" y="44" font-family="Segoe UI, system-ui, sans-serif" font-size="40" font-weight="700" fill="#1A2420">eps</text>
+</svg>

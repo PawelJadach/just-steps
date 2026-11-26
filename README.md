@@ -1,12 +1,30 @@
-# Just Steps
+# Justeps
 
-Monorepo: native iOS + Android + static web PWA. Simple step counter — today's count, local persistence. No accounts.
+Monorepo: native iOS + Android apps, plus a marketing site. Simple step counter (“Just Steps” in prose) — today's count, local persistence. No accounts. No web step app.
+
+**Wordmark:** Justeps — `Ju` + stacked `st`/`st` + `eps`.
+
+## Palette
+
+Daylight outdoors / motion (light-first, no purple, no glow):
+
+| Token | Hex | Use |
+|-------|-----|-----|
+| `--bg` | `#F3F6F4` | Soft cool off-white ground |
+| `--ink` | `#1A2420` | Charcoal text |
+| `--muted` | `#5A6A62` | Secondary text |
+| `--primary` | `#1F6B56` | Deep forest / teal |
+| `--accent` | `#C8F04D` | Lime, sparingly |
+| `--panel` | `#FFFFFF` | Panels |
+| `--line` | `rgba(26,36,32,0.12)` | Hairlines |
+
+Defined in `site/styles.css`; mirrored on iOS (`JustepsColor`) and Android (`JustepsColor` / `colors.xml`).
 
 ## Layout
 
 ```
 just-steps/
-  web/                 → static PWA (HTML/CSS/JS)
+  site/                → marketing site (EN + PL), store links
   android/             → Jetpack Compose app
   ios/
     JustSteps.xcodeproj → open this in Xcode
@@ -14,17 +32,17 @@ just-steps/
   README.md
 ```
 
-Marketing `site/` is deferred.
+There is no `web/` PWA. The only apps are `ios/` and `android/`.
 
-## Web
+## Marketing site
+
+`site/` is the public page: Justeps wordmark header, short pitch, App Store / Google Play buttons (placeholder URLs for now), privacy and terms stubs, English and Polish.
 
 ```bash
-cd web
-python3 -m http.server 8080
-# open http://127.0.0.1:8080
+cd site
+python3 -m http.server 8090
+# open http://127.0.0.1:8090
 ```
-
-Shows today's step count. Uses a **demo/mock** counter (and optional Sensor API when available); last known count is stored in `localStorage`. Deploy `web/` as a static site if you like.
 
 ## iOS
 
@@ -33,9 +51,9 @@ Shows today's step count. Uses a **demo/mock** counter (and optional Sensor API 
 3. Select your device or simulator → Signing & Capabilities → Team: your Apple ID.
 4. Run.
 
-Home screen shows today's steps via `CMPedometer` when the device supports it; otherwise a local mock. Last known count is saved in `UserDefaults`. Motion permission is requested on first use (`NSMotionUsageDescription`).
+Home screen shows the Justeps mark and today's steps via `CMPedometer` when available; otherwise a local mock. Last known count is saved in `UserDefaults`.
 
-Bundle ID: `com.paweljadach.juststeps`.
+Bundle ID: `com.paweljadach.juststeps`. Display name: Justeps.
 
 ## Android
 
@@ -46,6 +64,6 @@ cd android
 ./gradlew :app:assembleDebug
 ```
 
-Home screen shows today's steps from the hardware step counter when available (falls back to a mock). Last known count is stored in `SharedPreferences`. On Android 10+ the app requests `ACTIVITY_RECOGNITION`.
+Same home shell as iOS. Hardware step counter when available; SharedPreferences for last count. On Android 10+ requests `ACTIVITY_RECOGNITION`.
 
 Application ID: `com.paweljadach.juststeps`.
