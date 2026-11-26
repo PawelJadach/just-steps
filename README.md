@@ -4,6 +4,17 @@ Monorepo: native iOS + Android apps, plus a marketing site. Simple step counter 
 
 **Wordmark:** Justeps — `Ju` + stacked `st`/`st` + `eps`.
 
+**Tagline:** EN *Today's steps. Nothing else.* · PL *Dzisiejsze kroki. Nic więcej.*
+
+## Typography
+
+| Role | Family | Weights |
+|------|--------|---------|
+| Display | **Syne** (OFL) | 600–800 |
+| Body | **Manrope** (OFL) | 400–600 |
+
+Self-hosted in `site/fonts/`; bundled on iOS (`Fonts/`) and Android (`res/font/`).
+
 ## Palette
 
 Daylight outdoors / motion (light-first, no purple, no glow):

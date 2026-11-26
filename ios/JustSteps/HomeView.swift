@@ -7,17 +7,22 @@ struct HomeView: View {
         VStack(spacing: 16) {
             JustepsMark(size: 40)
 
+            Text("Dzisiejsze kroki. Nic więcej.")
+                .font(JustepsFont.display(18, weight: .bold))
+                .foregroundStyle(JustepsColor.primary)
+                .multilineTextAlignment(.center)
+
             Text("Dzisiejsze kroki")
-                .font(.headline)
+                .font(JustepsFont.body(16, weight: .semibold))
                 .foregroundStyle(JustepsColor.muted)
 
             Text("\(steps.todaySteps)")
-                .font(.system(size: 64, weight: .semibold, design: .rounded))
+                .font(JustepsFont.display(64, weight: .bold))
                 .foregroundStyle(JustepsColor.ink)
                 .monospacedDigit()
 
             Text(steps.statusLabel)
-                .font(.footnote)
+                .font(JustepsFont.body(13))
                 .foregroundStyle(JustepsColor.muted)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
@@ -28,6 +33,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(JustepsColor.primary)
+                .font(JustepsFont.body(15, weight: .semibold))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

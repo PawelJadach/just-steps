@@ -59,6 +59,15 @@ class MainActivity : ComponentActivity() {
                     ) {
                         JustepsMark(size = 40.sp)
                         Text(
+                            text = stringResource(R.string.tagline),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontFamily = SyneFamily,
+                            fontWeight = FontWeight.Bold,
+                            color = JustepsColor.primary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                        Text(
                             text = stringResource(R.string.today_steps),
                             style = MaterialTheme.typography.titleMedium,
                             color = JustepsColor.muted,
@@ -67,7 +76,8 @@ class MainActivity : ComponentActivity() {
                         Text(
                             text = steps.toString(),
                             fontSize = 64.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = SyneFamily,
+                            fontWeight = FontWeight.Bold,
                             color = JustepsColor.ink,
                             modifier = Modifier.padding(vertical = 8.dp),
                         )

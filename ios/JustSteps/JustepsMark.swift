@@ -7,17 +7,17 @@ struct JustepsMark: View {
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
             Text("Ju")
-                .font(.system(size: size, weight: .bold))
+                .font(JustepsFont.display(size, weight: .heavy))
                 .foregroundStyle(JustepsColor.ink)
             VStack(spacing: -2) {
                 Text("st")
                 Text("st")
             }
-            .font(.system(size: size * 0.45, weight: .bold))
+            .font(JustepsFont.display(size * 0.45, weight: .heavy))
             .foregroundStyle(JustepsColor.primary)
             .padding(.horizontal, 2)
             Text("eps")
-                .font(.system(size: size, weight: .bold))
+                .font(JustepsFont.display(size, weight: .heavy))
                 .foregroundStyle(JustepsColor.ink)
         }
         .accessibilityElement(children: .ignore)

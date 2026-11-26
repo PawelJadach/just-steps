@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Justeps</string>
+    <string name="tagline">Dzisiejsze kroki. Nic więcej.</string>
     <string name="today_steps">Dzisiejsze kroki</string>
     <string name="status_sensor">Licznik kroków (sensor)</string>
     <string name="status_mock">Brak sensora — tryb demo/mock</string>

@@ -24,6 +24,7 @@ fun JustepsMark(size: TextUnit = 36.sp) {
         Text(
             text = "Ju",
             fontSize = size,
+            fontFamily = SyneFamily,
             fontWeight = FontWeight.Bold,
             color = JustepsColor.ink,
         )
@@ -34,6 +35,7 @@ fun JustepsMark(size: TextUnit = 36.sp) {
             Text(
                 text = "st",
                 fontSize = size * 0.45f,
+                fontFamily = SyneFamily,
                 fontWeight = FontWeight.Bold,
                 color = JustepsColor.primary,
                 lineHeight = size * 0.5f,
@@ -41,6 +43,7 @@ fun JustepsMark(size: TextUnit = 36.sp) {
             Text(
                 text = "st",
                 fontSize = size * 0.45f,
+                fontFamily = SyneFamily,
                 fontWeight = FontWeight.Bold,
                 color = JustepsColor.primary,
                 lineHeight = size * 0.5f,
@@ -49,6 +52,7 @@ fun JustepsMark(size: TextUnit = 36.sp) {
         Text(
             text = "eps",
             fontSize = size,
+            fontFamily = SyneFamily,
             fontWeight = FontWeight.Bold,
             color = JustepsColor.ink,
         )
