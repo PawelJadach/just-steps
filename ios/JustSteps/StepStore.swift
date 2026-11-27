@@ -31,6 +31,10 @@ final class StepStore: ObservableObject {
         guard CMPedometer.isStepCountingAvailable() else {
             isMock = true
             statusLabel = "Brak pedometru — tryb demo/mock"
+            if todaySteps == 0 {
+                todaySteps = 7_524
+                persist(todaySteps)
+            }
             return
         }
 

@@ -17,6 +17,7 @@ object JustepsColor {
     val ink = Color(0xFFFFFFFF)
     val muted = Color(0xFFA6A9B0)
     val panel = Color(0xFF181A1F)
+    val ringTrack = Color(0xFF2A2E38)
 }
 
 val MontserratFamily = FontFamily(Font(R.font.montserrat_variable, FontWeight.Normal))

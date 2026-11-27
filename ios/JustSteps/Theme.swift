@@ -12,6 +12,8 @@ enum JustepsColor {
     static let muted = Color(red: 166 / 255, green: 169 / 255, blue: 176 / 255)
     /// Panel
     static let panel = Color(red: 24 / 255, green: 26 / 255, blue: 31 / 255)
+    /// Ring / progress track
+    static let ringTrack = Color(red: 42 / 255, green: 46 / 255, blue: 56 / 255)
 }
 
 enum JustepsFont {

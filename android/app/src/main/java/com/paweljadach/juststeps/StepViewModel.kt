@@ -60,11 +60,19 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         if (!hasActivityPermission(app)) {
             _isMock.value = true
             _statusLabel.value = app.getString(R.string.status_permission)
+            if (_todaySteps.value == 0) {
+                _todaySteps.value = 7_524
+                persist(7_524)
+            }
             return
         }
         if (stepCounter == null) {
             _isMock.value = true
             _statusLabel.value = app.getString(R.string.status_mock)
+            if (_todaySteps.value == 0) {
+                _todaySteps.value = 7_524
+                persist(7_524)
+            }
             return
         }
         _isMock.value = false
