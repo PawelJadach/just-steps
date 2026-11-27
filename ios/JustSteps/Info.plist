@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>pl</string>
 	<key>CFBundleDisplayName</key>
-	<string>Justeps</string>
+	<string>juststeps</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMotionUsageDescription</key>
-	<string>Just Steps używa ruchu urządzenia, żeby liczyć Twoje kroki.</string>
+	<string>juststeps używa ruchu urządzenia, żeby liczyć Twoje kroki.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -37,8 +37,7 @@
 	<dict/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Fonts/Syne-Variable.ttf</string>
-		<string>Fonts/Manrope-Variable.ttf</string>
+		<string>Fonts/Montserrat-Variable.ttf</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

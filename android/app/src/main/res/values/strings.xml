@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Justeps</string>
-    <string name="tagline">Dzisiejsze kroki. Nic więcej.</string>
+    <string name="app_name">juststeps</string>
+    <string name="slogan">Rób kroki. Osiągaj więcej.</string>
+    <string name="steps_label">kroki</string>
     <string name="today_steps">Dzisiejsze kroki</string>
+    <string name="nav_start">Start</string>
+    <string name="nav_stats">Statystyki</string>
+    <string name="nav_challenges">Wyzwania</string>
+    <string name="nav_profile">Profil</string>
+    <string name="stub_stats">Dystans, kalorie i historia — wkrótce.</string>
+    <string name="stub_challenges">Cele dzienne i tygodniowe — wkrótce.</string>
+    <string name="stub_profile">Ustawienia i cele — wkrótce.</string>
     <string name="status_sensor">Licznik kroków (sensor)</string>
     <string name="status_mock">Brak sensora — tryb demo/mock</string>
     <string name="status_permission">Potrzebne uprawnienie ACTIVITY_RECOGNITION</string>

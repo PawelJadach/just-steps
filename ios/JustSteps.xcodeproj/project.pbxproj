@@ -14,8 +14,7 @@
 		B10000000000000000000005 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* Theme.swift */; };
 		B1000000000000000000000A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000A /* Assets.xcassets */; };
 		B1000000000000000000004A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000004A /* PrivacyInfo.xcprivacy */; };
-		B10000000000000000000060 /* Syne-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000060 /* Syne-Variable.ttf */; };
-		B10000000000000000000061 /* Manrope-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000061 /* Manrope-Variable.ttf */; };
+		B10000000000000000000060 /* Montserrat-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000060 /* Montserrat-Variable.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,8 +23,7 @@
 		F10000000000000000000003 /* StepStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepStore.swift; sourceTree = "<group>"; };
 		F10000000000000000000004 /* JustepsMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustepsMark.swift; sourceTree = "<group>"; };
 		F10000000000000000000005 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		F10000000000000000000060 /* Syne-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Syne-Variable.ttf"; sourceTree = "<group>"; };
-		F10000000000000000000061 /* Manrope-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-Variable.ttf"; sourceTree = "<group>"; };
+		F10000000000000000000060 /* Montserrat-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Variable.ttf"; sourceTree = "<group>"; };
 		F1000000000000000000000A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F10000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F1000000000000000000004A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -70,8 +68,7 @@
 		G10000000000000000000004 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000060 /* Syne-Variable.ttf */,
-				F10000000000000000000061 /* Manrope-Variable.ttf */,
+				F10000000000000000000060 /* Montserrat-Variable.ttf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -145,8 +142,7 @@
 			files = (
 				B1000000000000000000000A /* Assets.xcassets in Resources */,
 				B1000000000000000000004A /* PrivacyInfo.xcprivacy in Resources */,
-				B10000000000000000000060 /* Syne-Variable.ttf in Resources */,
-				B10000000000000000000061 /* Manrope-Variable.ttf in Resources */,
+				B10000000000000000000060 /* Montserrat-Variable.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -222,7 +218,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JustSteps/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Justeps;
+				INFOPLIST_KEY_CFBundleDisplayName = juststeps;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -247,7 +243,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JustSteps/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Justeps;
+				INFOPLIST_KEY_CFBundleDisplayName = juststeps;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

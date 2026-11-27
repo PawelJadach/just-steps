@@ -1,239 +1,103 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
   <meta charset="utf-8" />
-  <title>Justeps brand board</title>
+  <title>juststeps brand board</title>
   <style>
     @font-face {
-      font-family: Syne;
-      src: url("fonts/Syne-Variable.ttf") format("truetype");
-      font-weight: 400 800;
-      font-style: normal;
-      font-display: block;
-    }
-    @font-face {
-      font-family: Manrope;
-      src: url("fonts/Manrope-Variable.ttf") format("truetype");
-      font-weight: 200 800;
-      font-style: normal;
+      font-family: Montserrat;
+      src: url("fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 100 900;
       font-display: block;
     }
     :root {
-      --bg: #F3F6F4;
-      --ink: #1A2420;
-      --muted: #5A6A62;
-      --primary: #1F6B56;
-      --accent: #C8F04D;
-      --panel: #FFFFFF;
-      --line: rgba(26, 36, 32, 0.12);
+      --energy: #39E75F;
+      --bg: #101114;
+      --ink: #FFFFFF;
+      --muted: #A6A9B0;
+      --panel: #181A1F;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: Manrope, sans-serif;
-      font-weight: 500;
-    }
+    body { background: var(--bg); color: var(--ink); font-family: Montserrat, sans-serif; }
     #board {
       width: 2000px;
       min-height: 1260px;
       padding: 64px 72px 56px;
-      background:
-        linear-gradient(180deg, #e8f0eb 0%, var(--bg) 38%, var(--bg) 100%);
+      background: var(--bg);
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 40px;
-      margin-bottom: 48px;
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 40px; margin-bottom: 48px; }
+    .logo-row { display: flex; align-items: center; gap: 20px; }
+    .foot {
+      width: 72px; height: 72px;
+      background: url("logo.svg") center/contain no-repeat;
     }
-    .wordmark {
-      display: inline-flex;
-      align-items: center;
-      font-family: Syne, sans-serif;
-      font-weight: 800;
-      font-size: 120px;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-    .stack {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--primary);
-      font-size: 0.42em;
-      line-height: 0.95;
-      margin: 0 0.05em;
-      font-weight: 800;
-    }
-    .voice {
-      max-width: 520px;
-      text-align: right;
-    }
-    .tag-en {
-      font-family: Syne, sans-serif;
-      font-weight: 700;
-      font-size: 32px;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-    .tag-pl {
-      font-family: Syne, sans-serif;
-      font-weight: 700;
-      font-size: 24px;
-      color: var(--primary);
-      margin-bottom: 16px;
-    }
-    .pos {
-      font-size: 18px;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .accent-bar {
-      width: 56px;
-      height: 8px;
-      background: var(--accent);
-      border-radius: 2px;
-      margin: 20px 0 0;
-    }
-    .section-label {
-      font-family: Syne, sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--primary);
-      margin-bottom: 16px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 36px;
-      margin-top: 40px;
-    }
-    .swatches {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-    .swatch {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      overflow: hidden;
-    }
+    .wordmark { font-weight: 700; font-size: 64px; letter-spacing: -0.02em; }
+    .wordmark .just { color: #fff; }
+    .wordmark .steps { color: var(--energy); }
+    .voice { max-width: 520px; text-align: right; }
+    .tag { font-weight: 700; font-size: 28px; margin-bottom: 10px; }
+    .tag-en { color: var(--muted); font-size: 18px; font-weight: 400; }
+    .section { font-weight: 700; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--energy); margin: 36px 0 16px; }
+    .row { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; }
+    .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .swatch { background: var(--panel); border-radius: 14px; overflow: hidden; }
     .chip { height: 88px; }
     .meta { padding: 14px 16px; }
-    .meta strong {
-      display: block;
-      font-family: Syne, sans-serif;
-      font-size: 18px;
-      margin-bottom: 4px;
-    }
+    .meta strong { display: block; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
     .meta span { color: var(--muted); font-size: 15px; }
-    .type-card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 28px 30px;
-      margin-bottom: 16px;
-    }
-    .type-card:last-child { margin-bottom: 0; }
-    .type-kicker {
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 12px;
-      font-weight: 600;
-    }
-    .type-display {
-      font-family: Syne, sans-serif;
-      font-weight: 800;
-      font-size: 56px;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-    }
-    .type-alpha {
-      font-family: Syne, sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      margin-top: 14px;
-      line-height: 1.35;
-    }
-    .type-body-sample {
-      font-family: Manrope, sans-serif;
-      font-weight: 600;
-      font-size: 28px;
-      margin-bottom: 10px;
-    }
-    .type-body-text {
-      font-family: Manrope, sans-serif;
-      font-weight: 500;
-      font-size: 18px;
-      line-height: 1.5;
-      color: var(--muted);
-    }
-    .footer {
-      margin-top: 44px;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: 14px;
-    }
+    .type-card { background: var(--panel); border-radius: 14px; padding: 28px 30px; margin-bottom: 16px; }
+    .type-kicker { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 700; }
+    .type-display { font-weight: 700; font-size: 48px; }
+    .type-body { font-weight: 400; font-size: 18px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+    .footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
   <div id="board">
     <div class="top">
-      <div>
-        <div class="wordmark" aria-label="Justeps">
-          Ju<span class="stack"><span>st</span><span>st</span></span>eps
-        </div>
-        <div class="accent-bar"></div>
+      <div class="logo-row">
+        <div class="foot" aria-hidden="true"></div>
+        <div class="wordmark"><span class="just">just</span><span class="steps">steps</span></div>
       </div>
       <div class="voice">
-        <p class="tag-en">Today’s steps. Nothing else.</p>
-        <p class="tag-pl">Dzisiejsze kroki. Nic więcej.</p>
-        <p class="pos">Justeps is a bare step counter for iPhone and Android — today’s count, kept on your phone.</p>
-        <p class="pos" style="margin-top:8px">Justeps to prosty licznik kroków na iPhone i Androida — dzisiejsza liczba, zapisana na telefonie.</p>
+        <p class="tag">Rób kroki. Osiągaj więcej.</p>
+        <p class="tag-en">Take steps. Achieve more. · Every step counts.</p>
       </div>
     </div>
 
     <div class="row">
       <div>
-        <p class="section-label">Color</p>
+        <p class="section">Kolorystyka</p>
         <div class="swatches">
-          <div class="swatch"><div class="chip" style="background:#F3F6F4;border-bottom:1px solid var(--line)"></div><div class="meta"><strong>bg</strong><span>#F3F6F4 · ground</span></div></div>
-          <div class="swatch"><div class="chip" style="background:#1A2420"></div><div class="meta"><strong>ink</strong><span>#1A2420 · text</span></div></div>
-          <div class="swatch"><div class="chip" style="background:#5A6A62"></div><div class="meta"><strong>muted</strong><span>#5A6A62 · secondary</span></div></div>
-          <div class="swatch"><div class="chip" style="background:#1F6B56"></div><div class="meta"><strong>primary</strong><span>#1F6B56 · forest / teal</span></div></div>
-          <div class="swatch"><div class="chip" style="background:#C8F04D"></div><div class="meta"><strong>accent</strong><span>#C8F04D · lime</span></div></div>
-          <div class="swatch"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid var(--line)"></div><div class="meta"><strong>panel</strong><span>#FFFFFF · surfaces</span></div></div>
+          <div class="swatch"><div class="chip" style="background:#39E75F"></div><div class="meta"><strong>Energy Green</strong><span>#39E75F · accent / steps</span></div></div>
+          <div class="swatch"><div class="chip" style="background:#101114;border-bottom:1px solid rgba(255,255,255,0.08)"></div><div class="meta"><strong>Deep Black</strong><span>#101114 · background</span></div></div>
+          <div class="swatch"><div class="chip" style="background:#FFFFFF"></div><div class="meta"><strong>Pure White</strong><span>#FFFFFF · text / just</span></div></div>
+          <div class="swatch"><div class="chip" style="background:#A6A9B0"></div><div class="meta"><strong>Neutral Gray</strong><span>#A6A9B0 · secondary</span></div></div>
         </div>
       </div>
       <div>
-        <p class="section-label">Typography</p>
+        <p class="section">Typografia</p>
         <div class="type-card">
-          <p class="type-kicker">Display · Syne 700–800</p>
-          <div class="type-display">Justeps</div>
-          <p class="type-alpha">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p>
+          <p class="type-kicker">Montserrat Bold — headings / numbers / logo</p>
+          <div class="type-display">7 842</div>
+          <div class="type-display" style="font-size:32px;margin-top:8px">juststeps</div>
         </div>
         <div class="type-card">
-          <p class="type-kicker">Body · Manrope 400–600</p>
-          <p class="type-body-sample">Count today’s steps.</p>
-          <p class="type-body-text">The quick brown fox jumps over the lazy dog. Polish: Zażółć gęślą jaźń.</p>
+          <p class="type-kicker">Montserrat Regular — body</p>
+          <p class="type-body">Twój dzisiejszy wynik jest o 12% lepszy niż wczoraj. Move more. Live better.</p>
         </div>
       </div>
     </div>
 
+    <p class="section">Kierunek aplikacji</p>
+    <p style="color:var(--muted);font-size:18px;line-height:1.5;max-width:920px">
+      Dark UI · circular step progress · bottom nav: <strong style="color:#fff">Start</strong> /
+      Statystyki / Wyzwania / Profil · dual footprint symbol · native iOS &amp; Android.
+    </p>
+
     <div class="footer">
-      <span>Justeps brand board · stacked-st wordmark · daylight outdoors palette</span>
-      <span>OFL: Syne &amp; Manrope</span>
+      <span>juststeps brand board · dual footprint · Energy Green on Deep Black</span>
+      <span>OFL: Montserrat</span>
     </div>
   </div>
 </body>

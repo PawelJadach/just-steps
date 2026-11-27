@@ -1,53 +1,37 @@
-# Justeps
+# juststeps
 
-Monorepo: native iOS + Android apps, plus a marketing site. Simple step counter (“Just Steps” in prose) — today's count, local persistence. No accounts. No web step app.
+Monorepo: native iOS + Android apps, plus a dark marketing site. Simple step counter — today’s count, goal ring, local persistence. No accounts. No web step app.
 
-**Wordmark:** Justeps — `Ju` + stacked `st`/`st` + `eps`.
+**Wordmark:** `juststeps` — **just** white, **steps** Energy Green. Dual footprint symbol.
 
-**Tagline:** EN *Today's steps. Nothing else.* · PL *Dzisiejsze kroki. Nic więcej.*
+**Slogan:** Rób kroki. Osiągaj więcej.
 
-## Typography
-
-| Role | Family | Weights |
-|------|--------|---------|
-| Display | **Syne** (OFL) | 600–800 |
-| Body | **Manrope** (OFL) | 400–600 |
-
-Self-hosted in `site/fonts/`; bundled on iOS (`Fonts/`) and Android (`res/font/`).
-
-## Palette
-
-Daylight outdoors / motion (light-first, no purple, no glow):
+## Brand tokens
 
 | Token | Hex | Use |
 |-------|-----|-----|
-| `--bg` | `#F3F6F4` | Soft cool off-white ground |
-| `--ink` | `#1A2420` | Charcoal text |
-| `--muted` | `#5A6A62` | Secondary text |
-| `--primary` | `#1F6B56` | Deep forest / teal |
-| `--accent` | `#C8F04D` | Lime, sparingly |
-| `--panel` | `#FFFFFF` | Panels |
-| `--line` | `rgba(26,36,32,0.12)` | Hairlines |
+| Energy Green | `#39E75F` | Accent, progress, “steps”, footprint |
+| Deep Black | `#101114` | Background |
+| Pure White | `#FFFFFF` | Text, “just” |
+| Neutral Gray | `#A6A9B0` | Secondary |
 
-Defined in `site/styles.css`; mirrored on iOS (`JustepsColor`) and Android (`JustepsColor` / `colors.xml`).
+**Type:** Montserrat Bold (headings/numbers/logo) + Regular (body). Self-hosted in `site/fonts/`.
 
 ## Layout
 
 ```
 just-steps/
   site/                → marketing site (EN + PL), store links
-  android/             → Jetpack Compose app
+  android/             → Jetpack Compose (dark UI)
   ios/
-    JustSteps.xcodeproj → open this in Xcode
-    JustSteps/          → SwiftUI app (iOS 17+)
+    JustSteps.xcodeproj → open in Xcode
+    JustSteps/          → SwiftUI (iOS 17+)
   README.md
 ```
 
-There is no `web/` PWA. The only apps are `ios/` and `android/`.
+No `web/` PWA. Apps only: `ios/` + `android/`.
 
 ## Marketing site
-
-`site/` is the public page: Justeps wordmark header, short pitch, App Store / Google Play buttons (placeholder URLs for now), privacy and terms stubs, English and Polish.
 
 ```bash
 cd site
@@ -57,24 +41,13 @@ python3 -m http.server 8090
 
 ## iOS
 
-1. Install Xcode from the Mac App Store.
-2. Open `ios/JustSteps.xcodeproj`.
-3. Select your device or simulator → Signing & Capabilities → Team: your Apple ID.
-4. Run.
-
-Home screen shows the Justeps mark and today's steps via `CMPedometer` when available; otherwise a local mock. Last known count is saved in `UserDefaults`.
-
-Bundle ID: `com.paweljadach.juststeps`. Display name: Justeps.
+Open `ios/JustSteps.xcodeproj`, set Team, Run. Start tab: goal ring + today’s steps (CMPedometer or mock). Bottom nav: Start / Statystyki / Wyzwania / Profil (stubs). Bundle ID: `com.paweljadach.juststeps`.
 
 ## Android
-
-Open `android/` in Android Studio, or build with the SDK:
 
 ```bash
 cd android
 ./gradlew :app:assembleDebug
 ```
 
-Same home shell as iOS. Hardware step counter when available; SharedPreferences for last count. On Android 10+ requests `ACTIVITY_RECOGNITION`.
-
-Application ID: `com.paweljadach.juststeps`.
+Same shell as iOS. Application ID: `com.paweljadach.juststeps`.
