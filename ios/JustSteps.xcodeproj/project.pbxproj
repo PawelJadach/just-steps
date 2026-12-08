@@ -520,6 +520,7 @@
 				CODE_SIGN_ENTITLEMENTS = JustStepsWidget/JustStepsWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TNVMVJQJL6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JustStepsWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -546,6 +547,7 @@
 				CODE_SIGN_ENTITLEMENTS = JustStepsWidget/JustStepsWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TNVMVJQJL6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = JustStepsWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
