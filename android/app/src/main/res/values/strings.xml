@@ -10,7 +10,15 @@
     <string name="today_steps">Dzisiejsze kroki</string>
     <string name="nav_start">Start</string>
     <string name="nav_stats">Statystyki</string>
+    <string name="nav_calendar">Kalendarz</string>
     <string name="nav_settings">Ustawienia</string>
+    <string name="calendar_week">Tydzień</string>
+    <string name="calendar_month">Miesiąc</string>
+    <string name="calendar_week_total">Suma tygodnia</string>
+    <string name="calendar_month_total">Suma miesiąca</string>
+    <string name="calendar_no_data">Brak danych</string>
+    <string name="calendar_day_steps">Kroki: %1$s</string>
+    <string name="calendar_day_goal">Cel: %1$s</string>
     <string name="goal_streak_days">%d dni z rzędu</string>
     <string name="stats_today">Dzisiejsze kroki</string>
     <string name="stats_week_chart">Ostatnie 7 dni</string>
