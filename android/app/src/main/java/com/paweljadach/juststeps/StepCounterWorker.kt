@@ -19,9 +19,24 @@ class StepCounterWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val counter = StepCounterSampler.readCounterOrNull(applicationContext) ?: return Result.success()
         val repo = StepCounterRepository.create(applicationContext)
-        repo.applyAndPersist(counter)
+        val counter = StepCounterSampler.readCounterOrNull(applicationContext)
+        if (counter != null) {
+            repo.applyAndPersist(counter)
+        }
+        // Cheap Health Connect refresh of the last 14 days when read access was already granted.
+        runCatching {
+            val reader = HealthConnectStepsReader(applicationContext)
+            val importer = HealthConnectImporter(
+                provider = reader,
+                repo = repo,
+                hasReadPermission = { reader.hasReadStepsPermission() },
+                hasHistoryPermission = { reader.hasHistoryPermission() },
+                historyFeatureAvailable = { reader.capability().historyReadAvailable },
+                availability = { reader.capability().availability },
+            )
+            importer.silentRefreshRecent()
+        }
         StepsWidgetProvider.refreshAll(applicationContext)
         return Result.success()
     }

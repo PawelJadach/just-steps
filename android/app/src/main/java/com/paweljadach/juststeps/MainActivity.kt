@@ -1,10 +1,13 @@
 package com.paweljadach.juststeps
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,6 +45,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -60,6 +64,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -70,6 +75,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.text.NumberFormat
 import java.time.format.TextStyle as JavaTextStyle
@@ -650,9 +656,32 @@ private fun SettingsScreen(
         dismissKeyboard()
     }
 
+    val capability by model.healthCapability.collectAsState()
+    val importMessage by model.healthImportMessage.collectAsState()
+    val importBusy by model.healthImportBusy.collectAsState()
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = PermissionController.createRequestPermissionResultContract(),
+    ) { granted ->
+        model.onHealthPermissionsResult(granted)
+    }
+
+    LaunchedEffect(Unit) {
+        model.refreshHealthCapability()
+    }
+
+    fun openHealthConnectStore() {
+        try {
+            context.startActivity(HealthConnectStepsReader.playStoreIntent())
+        } catch (_: ActivityNotFoundException) {
+            context.startActivity(HealthConnectStepsReader.playStoreWebFallback())
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -762,6 +791,101 @@ private fun SettingsScreen(
                     text = stringResource(R.string.settings_goal_save),
                     fontFamily = MontserratFamily,
                     fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(JustepsColor.panel, RoundedCornerShape(18.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.hc_section_title),
+                fontFamily = MontserratFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = JustepsColor.muted,
+            )
+            when (capability.availability) {
+                HealthConnectAvailability.Unavailable -> {
+                    Text(
+                        text = stringResource(R.string.hc_unavailable),
+                        fontFamily = MontserratFamily,
+                        fontSize = 13.sp,
+                        color = JustepsColor.ink,
+                    )
+                }
+                HealthConnectAvailability.UpdateRequired -> {
+                    Text(
+                        text = stringResource(R.string.hc_update_required),
+                        fontFamily = MontserratFamily,
+                        fontSize = 13.sp,
+                        color = JustepsColor.ink,
+                    )
+                    OutlinedButton(
+                        onClick = { openHealthConnectStore() },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = JustepsColor.energy),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.hc_open_play),
+                            fontFamily = MontserratFamily,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+                HealthConnectAvailability.Available -> {
+                    if (capability.historyReadAvailable) {
+                        Text(
+                            text = stringResource(R.string.hc_history_hint),
+                            fontFamily = MontserratFamily,
+                            fontSize = 12.sp,
+                            color = JustepsColor.muted,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.hc_history_limited),
+                            fontFamily = MontserratFamily,
+                            fontSize = 12.sp,
+                            color = JustepsColor.muted,
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            permissionLauncher.launch(model.healthPermissionsToRequest())
+                        },
+                        enabled = !importBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = JustepsColor.energy,
+                            contentColor = JustepsColor.bg,
+                            disabledContainerColor = JustepsColor.ringTrack,
+                            disabledContentColor = JustepsColor.muted,
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Text(
+                            text = if (importBusy) {
+                                stringResource(R.string.hc_importing)
+                            } else {
+                                stringResource(R.string.hc_import_button)
+                            },
+                            fontFamily = MontserratFamily,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+            importMessage?.let { message ->
+                Text(
+                    text = message,
+                    fontFamily = MontserratFamily,
+                    fontSize = 13.sp,
+                    color = JustepsColor.energy,
                 )
             }
         }

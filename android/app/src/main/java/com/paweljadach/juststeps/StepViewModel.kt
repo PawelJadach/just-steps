@@ -22,6 +22,15 @@ import java.time.LocalDate
 
 class StepViewModel(application: Application) : AndroidViewModel(application), SensorEventListener {
     private val repo = StepCounterRepository.create(application)
+    private val healthReader = HealthConnectStepsReader(application)
+    private val healthImporter = HealthConnectImporter(
+        provider = healthReader,
+        repo = repo,
+        hasReadPermission = { healthReader.hasReadStepsPermission() },
+        hasHistoryPermission = { healthReader.hasHistoryPermission() },
+        historyFeatureAvailable = { healthReader.capability().historyReadAvailable },
+        availability = { healthReader.capability().availability },
+    )
     private val sensorManager = application.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val stepCounter = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
@@ -46,6 +55,15 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
     private val _weekStats = MutableStateFlow(StatsCalculations.weekStats(emptyMap(), LocalDate.now()))
     val weekStats: StateFlow<WeekStats> = _weekStats.asStateFlow()
 
+    private val _healthCapability = MutableStateFlow(healthReader.capability())
+    val healthCapability: StateFlow<HealthConnectCapability> = _healthCapability.asStateFlow()
+
+    private val _healthImportMessage = MutableStateFlow<String?>(null)
+    val healthImportMessage: StateFlow<String?> = _healthImportMessage.asStateFlow()
+
+    private val _healthImportBusy = MutableStateFlow(false)
+    val healthImportBusy: StateFlow<Boolean> = _healthImportBusy.asStateFlow()
+
     init {
         publishFromRepo()
         StepCounterWorker.schedule(application)
@@ -57,6 +75,8 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
     fun onForeground() {
         sampleCounterOnce()
         startSensing()
+        refreshHealthCapability()
+        silentHealthRefresh()
     }
 
     fun onBackground() {
@@ -82,6 +102,71 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         repo.setDailyGoal(goal)
         publishFromRepo()
         return true
+    }
+
+    fun refreshHealthCapability() {
+        _healthCapability.value = healthReader.capability()
+    }
+
+    fun healthPermissionsToRequest(): Set<String> {
+        val capability = healthReader.capability()
+        return healthReader.requiredPermissions(includeHistory = capability.historyReadAvailable)
+    }
+
+    fun importFromHealthConnect() {
+        if (_healthImportBusy.value) return
+        viewModelScope.launch {
+            _healthImportBusy.value = true
+            _healthImportMessage.value = null
+            val outcome = withContext(Dispatchers.IO) {
+                healthImporter.importDays(HealthConnectImporter.MANUAL_DAY_COUNT)
+            }
+            _healthImportMessage.value = messageFor(outcome)
+            publishFromRepo()
+            _healthImportBusy.value = false
+        }
+    }
+
+    fun onHealthPermissionsResult(granted: Set<String>) {
+        val stepsPermission =
+            androidx.health.connect.client.permission.HealthPermission.getReadPermission(
+                androidx.health.connect.client.records.StepsRecord::class,
+            )
+        if (stepsPermission !in granted) {
+            _healthImportMessage.value = applicationContext().getString(R.string.hc_denied)
+            return
+        }
+        importFromHealthConnect()
+    }
+
+    private fun silentHealthRefresh() {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                healthImporter.silentRefreshRecent()
+            }
+            if (outcome is HealthImportOutcome.Success) {
+                publishFromRepo()
+            }
+        }
+    }
+
+    private fun messageFor(outcome: HealthImportOutcome): String {
+        val app = applicationContext()
+        return when (outcome) {
+            is HealthImportOutcome.Success -> {
+                val base = app.getString(R.string.hc_imported_days, outcome.importedDayCount)
+                if (outcome.historyLimitedTo30Days) {
+                    "$base ${app.getString(R.string.hc_history_limited)}"
+                } else {
+                    base
+                }
+            }
+            HealthImportOutcome.NoData -> app.getString(R.string.hc_no_data)
+            HealthImportOutcome.PermissionDenied -> app.getString(R.string.hc_denied)
+            HealthImportOutcome.Unavailable -> app.getString(R.string.hc_unavailable)
+            HealthImportOutcome.UpdateRequired -> app.getString(R.string.hc_update_required)
+            is HealthImportOutcome.Failed -> app.getString(R.string.hc_failed, outcome.message)
+        }
     }
 
     private fun startSensing() {
@@ -160,4 +245,5 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
             Manifest.permission.ACTIVITY_RECOGNITION,
         ) == PackageManager.PERMISSION_GRANTED
     }
+
 }

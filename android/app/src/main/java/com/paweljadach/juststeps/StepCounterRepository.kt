@@ -79,6 +79,17 @@ class StepCounterRepository(private val prefs: SharedPreferences) {
             .apply()
     }
 
+    /** Replaces the full per-day history map; preserves today's count key for the widget. */
+    fun replaceHistory(history: Map<LocalDate, DayRecord>) {
+        val today = LocalDate.now()
+        val todaySteps = history[today]?.steps ?: todaySteps(today)
+        prefs.edit()
+            .putString(StepPrefs.KEY_HISTORY, DayHistoryCodec.encode(history))
+            .putInt(StepPrefs.KEY_COUNT, todaySteps)
+            .putString(StepPrefs.KEY_DAY, today.toString())
+            .apply()
+    }
+
     private fun persist(result: StepCounterDeltaResult) {
         val today = LocalDate.now()
         val todaySteps = result.state.history[today]?.steps ?: 0
