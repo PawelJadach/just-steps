@@ -1,9 +1,11 @@
 import Combine
 import CoreMotion
 import Foundation
+import WidgetKit
 
 /// Tracks today's step count via CMPedometer when available; otherwise a local mock.
-/// Persists daily goal, last known count, and a per-day history (steps + goal) in UserDefaults.
+/// Persists daily goal, last known count, and a per-day history (steps + goal) in UserDefaults,
+/// and mirrors today's count into the App Group for the home-screen widget.
 @MainActor
 final class StepStore: ObservableObject {
     static let minGoal = 1_000
@@ -84,6 +86,7 @@ final class StepStore: ObservableObject {
         defaults.set(clamped, forKey: goalKey)
         if !isLoading {
             writeTodayIntoHistory()
+            mirrorToAppGroup(todaySteps)
         }
     }
 
@@ -130,6 +133,7 @@ final class StepStore: ObservableObject {
         defaults.set(count, forKey: countKey)
         defaults.set(todayKey, forKey: dayKey)
         writeTodayIntoHistory(steps: count)
+        mirrorToAppGroup(count)
     }
 
     private func writeTodayIntoHistory(steps: Int? = nil) {
@@ -138,5 +142,10 @@ final class StepStore: ObservableObject {
         if let data = try? JSONEncoder().encode(history) {
             defaults.set(data, forKey: historyKey)
         }
+    }
+
+    private func mirrorToAppGroup(_ count: Int) {
+        StepSharedStore.saveTodayCount(count)
+        WidgetCenter.shared.reloadTimelines(ofKind: StepSharedStore.widgetKind)
     }
 }
