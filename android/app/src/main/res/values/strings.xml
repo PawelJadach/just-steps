@@ -27,4 +27,6 @@
     <string name="status_mock">Brak sensora — tryb demo/mock</string>
     <string name="status_permission">Potrzebne uprawnienie ACTIVITY_RECOGNITION</string>
     <string name="add_demo">Dodaj +100 (demo)</string>
+    <string name="widget_name">juststeps</string>
+    <string name="widget_description">Dzisiejsza liczba kroków.</string>
 </resources>
