@@ -3,10 +3,17 @@ import CoreMotion
 import Foundation
 
 /// Tracks today's step count via CMPedometer when available; otherwise a local mock.
-/// Persists last known count + day key in UserDefaults.
+/// Persists daily goal, last known count, and a per-day history (steps + goal) in UserDefaults.
 @MainActor
 final class StepStore: ObservableObject {
+    static let minGoal = 1_000
+    static let maxGoal = 50_000
+    static let goalStep = 500
+    static let defaultGoal = 10_000
+
     @Published private(set) var todaySteps: Int = 0
+    @Published private(set) var history: [String: DayRecord] = [:]
+    @Published private(set) var dailyGoal: Int = StepStore.defaultGoal
     @Published private(set) var isMock: Bool = false
     @Published private(set) var statusLabel: String = "Ładowanie…"
 
@@ -14,6 +21,9 @@ final class StepStore: ObservableObject {
     private let defaults = UserDefaults.standard
     private let countKey = "juststeps.lastCount"
     private let dayKey = "juststeps.lastDay"
+    private let goalKey = "juststeps.dailyGoal"
+    private let historyKey = "juststeps.dayHistory"
+    private var isLoading = false
 
     private var dayFormatter: DateFormatter {
         let f = DateFormatter()
@@ -23,7 +33,11 @@ final class StepStore: ObservableObject {
         return f
     }
 
-    private var todayKey: String { dayFormatter.string(from: Date()) }
+    var todayKey: String { dayFormatter.string(from: Date()) }
+
+    func dayKey(for date: Date) -> String {
+        dayFormatter.string(from: date)
+    }
 
     func start() {
         loadPersisted()
@@ -63,18 +77,66 @@ final class StepStore: ObservableObject {
         statusLabel = "Tryb demo/mock — zapis lokalny"
     }
 
+    func setDailyGoal(_ value: Int) {
+        let clamped = Self.clampGoal(value)
+        guard clamped != dailyGoal else { return }
+        dailyGoal = clamped
+        defaults.set(clamped, forKey: goalKey)
+        if !isLoading {
+            writeTodayIntoHistory()
+        }
+    }
+
+    var goalStreakDays: Int {
+        StepStats.goalStreak(history: history, dayKey: dayKey(for:))
+    }
+
+    var activityStreakDays: Int {
+        StepStats.activityStreak(history: history, dayKey: dayKey(for:))
+    }
+
+    static func clampGoal(_ value: Int) -> Int {
+        let stepped = Int((Double(value) / Double(goalStep)).rounded()) * goalStep
+        return min(maxGoal, max(minGoal, stepped))
+    }
+
+    // MARK: - Persistence
+
     private func loadPersisted() {
+        isLoading = true
+        defer { isLoading = false }
+
+        let savedGoal = defaults.object(forKey: goalKey) as? Int
+        dailyGoal = Self.clampGoal(savedGoal ?? Self.defaultGoal)
+        defaults.set(dailyGoal, forKey: goalKey)
+
+        if let data = defaults.data(forKey: historyKey),
+           let decoded = try? JSONDecoder().decode([String: DayRecord].self, from: data) {
+            history = decoded
+        } else {
+            history = [:]
+        }
+
         let savedDay = defaults.string(forKey: dayKey)
         if savedDay == todayKey {
             todaySteps = defaults.integer(forKey: countKey)
         } else {
             todaySteps = 0
-            persist(0)
         }
+        persist(todaySteps)
     }
 
     private func persist(_ count: Int) {
         defaults.set(count, forKey: countKey)
         defaults.set(todayKey, forKey: dayKey)
+        writeTodayIntoHistory(steps: count)
+    }
+
+    private func writeTodayIntoHistory(steps: Int? = nil) {
+        let count = steps ?? todaySteps
+        history[todayKey] = DayRecord(steps: count, goal: dailyGoal)
+        if let data = try? JSONEncoder().encode(history) {
+            defaults.set(data, forKey: historyKey)
+        }
     }
 }
