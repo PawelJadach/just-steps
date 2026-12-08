@@ -7,6 +7,7 @@
         android:required="false" />
 
     <application
+        android:name=".JustStepsApplication"
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"

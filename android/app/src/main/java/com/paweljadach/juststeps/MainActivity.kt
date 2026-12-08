@@ -88,6 +88,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        stepModel?.onForeground()
+    }
+
+    override fun onPause() {
+        stepModel?.onBackground()
+        super.onPause()
+    }
+
     private fun ensureActivityPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val granted = ContextCompat.checkSelfPermission(
