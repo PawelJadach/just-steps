@@ -7,7 +7,7 @@ import java.time.LocalDate
 /** SharedPreferences-backed step history + hardware counter cursor. */
 class StepCounterRepository(private val prefs: SharedPreferences) {
     fun loadState(): StepCounterState {
-        val goal = StatsCalculations.snapGoal(
+        val goal = StatsCalculations.coerceGoal(
             prefs.getInt(StepPrefs.KEY_GOAL, StatsCalculations.DEFAULT_GOAL),
         )
         val history = DayHistoryCodec.decode(prefs.getString(StepPrefs.KEY_HISTORY, null))
@@ -53,14 +53,14 @@ class StepCounterRepository(private val prefs: SharedPreferences) {
             }
 
     fun setDailyGoal(goal: Int) {
-        val snapped = StatsCalculations.snapGoal(goal)
+        require(StatsCalculations.isValidGoal(goal)) { "goal out of range: $goal" }
         val today = LocalDate.now()
         val state = loadState()
         val steps = state.history[today]?.steps ?: todaySteps(today)
         val history = state.history.toMutableMap()
-        history[today] = DayRecord(steps = steps, goal = snapped)
+        history[today] = DayRecord(steps = steps, goal = goal)
         prefs.edit()
-            .putInt(StepPrefs.KEY_GOAL, snapped)
+            .putInt(StepPrefs.KEY_GOAL, goal)
             .putString(StepPrefs.KEY_HISTORY, DayHistoryCodec.encode(history))
             .putInt(StepPrefs.KEY_COUNT, steps)
             .putString(StepPrefs.KEY_DAY, today.toString())
