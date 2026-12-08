@@ -13,13 +13,19 @@ struct JustStepsProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (JustStepsEntry) -> Void) {
-        completion(JustStepsEntry(date: Date(), steps: StepSharedStore.loadTodayCount()))
+        StepSharedStore.fetchTodayStepsFromPedometer { steps in
+            completion(JustStepsEntry(date: Date(), steps: steps))
+        }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<JustStepsEntry>) -> Void) {
-        let entry = JustStepsEntry(date: Date(), steps: StepSharedStore.loadTodayCount())
-        let next = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
-        completion(Timeline(entries: [entry], policy: .after(next)))
+        let now = Date()
+        StepSharedStore.fetchTodayStepsFromPedometer(now: now) { steps in
+            let entry = JustStepsEntry(date: now, steps: steps)
+            let next = Calendar.current.date(byAdding: .minute, value: 15, to: now)
+                ?? now.addingTimeInterval(15 * 60)
+            completion(Timeline(entries: [entry], policy: .after(next)))
+        }
     }
 }
 
