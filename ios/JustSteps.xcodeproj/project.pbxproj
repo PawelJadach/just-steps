@@ -32,6 +32,10 @@
 		B1000000000000000000000C /* CalendarTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000C /* CalendarTab.swift */; };
 		B10000000000000000000073 /* CalendarStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000073 /* CalendarStatsTests.swift */; };
 		W20000000000000000000093 /* CoreMotion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000093 /* CoreMotion.framework */; };
+		B1000000000000000000000D /* HealthStepsImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000D /* HealthStepsImport.swift */; };
+		B1000000000000000000000E /* HealthKitStepsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000E /* HealthKitStepsProvider.swift */; };
+		B10000000000000000000074 /* HealthStepsImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000074 /* HealthStepsImportTests.swift */; };
+		B10000000000000000000080 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000080 /* HealthKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +79,10 @@
 		F1000000000000000000000C /* CalendarTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTab.swift; sourceTree = "<group>"; };
 		F10000000000000000000073 /* CalendarStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStatsTests.swift; sourceTree = "<group>"; };
 		W2F000000000000000000093 /* CoreMotion.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMotion.framework; path = System/Library/Frameworks/CoreMotion.framework; sourceTree = SDKROOT; };
+		F1000000000000000000000D /* HealthStepsImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStepsImport.swift; sourceTree = "<group>"; };
+		F1000000000000000000000E /* HealthKitStepsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitStepsProvider.swift; sourceTree = "<group>"; };
+		F10000000000000000000074 /* HealthStepsImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStepsImportTests.swift; sourceTree = "<group>"; };
+		F10000000000000000000080 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -106,6 +114,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B10000000000000000000080 /* HealthKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -150,6 +159,8 @@
 				F10000000000000000000006 /* StepStats.swift */,
 				F1000000000000000000000B /* CalendarStats.swift */,
 				F1000000000000000000000C /* CalendarTab.swift */,
+				F1000000000000000000000D /* HealthStepsImport.swift */,
+				F1000000000000000000000E /* HealthKitStepsProvider.swift */,
 				F10000000000000000000009 /* StepHistory.swift */,
 				F10000000000000000000007 /* JustSteps.entitlements */,
 				F10000000000000000000004 /* JustepsMark.swift */,
@@ -176,6 +187,7 @@
 				F10000000000000000000070 /* StepStatsTests.swift */,
 				F10000000000000000000072 /* StepHistoryTests.swift */,
 				F10000000000000000000073 /* CalendarStatsTests.swift */,
+				F10000000000000000000074 /* HealthStepsImportTests.swift */,
 			);
 			path = JustStepsTests;
 			sourceTree = "<group>";
@@ -207,6 +219,7 @@
 			isa = PBXGroup;
 			children = (
 				W2F000000000000000000093 /* CoreMotion.framework */,
+				F10000000000000000000080 /* HealthKit.framework */,
 				W2F000000000000000000091 /* WidgetKit.framework */,
 				W2F000000000000000000092 /* SwiftUI.framework */,
 			);
@@ -282,6 +295,14 @@
 				TargetAttributes = {
 					T10000000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
+						SystemCapabilities = {
+							com.apple.HealthKit = {
+								enabled = 1;
+							};
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
 					};
 					T10000000000000000000002 = {
 						CreatedOnToolsVersion = 16.0;
@@ -354,6 +375,8 @@
 				B10000000000000000000006 /* StepStats.swift in Sources */,
 				B1000000000000000000000B /* CalendarStats.swift in Sources */,
 				B1000000000000000000000C /* CalendarTab.swift in Sources */,
+				B1000000000000000000000D /* HealthStepsImport.swift in Sources */,
+				B1000000000000000000000E /* HealthKitStepsProvider.swift in Sources */,
 				B10000000000000000000009 /* StepHistory.swift in Sources */,
 				B10000000000000000000004 /* JustepsMark.swift in Sources */,
 				B10000000000000000000005 /* Theme.swift in Sources */,
@@ -367,6 +390,7 @@
 				B10000000000000000000070 /* StepStatsTests.swift in Sources */,
 				B10000000000000000000072 /* StepHistoryTests.swift in Sources */,
 				B10000000000000000000073 /* CalendarStatsTests.swift in Sources */,
+				B10000000000000000000074 /* HealthStepsImportTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

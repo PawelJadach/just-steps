@@ -20,8 +20,11 @@ final class StepStore: ObservableObject {
     @Published private(set) var dailyGoal: Int = StepStore.defaultGoal
     @Published private(set) var isMock: Bool = false
     @Published private(set) var statusLabel: String = "Ładowanie…"
+    @Published private(set) var healthImportBusy = false
+    @Published private(set) var healthImportMessage: String?
 
     private let pedometer = CMPedometer()
+    private let healthProvider: HealthStepsProviding
     private let defaults = UserDefaults.standard
     private let countKey = "juststeps.lastCount"
     private let dayKey = "juststeps.lastDay"
@@ -29,6 +32,11 @@ final class StepStore: ObservableObject {
     private let historyKey = "juststeps.dayHistory"
     private var isLoading = false
     private var didStartLiveUpdates = false
+    private var isSilentHealthRunning = false
+
+    init(healthProvider: HealthStepsProviding = HealthKitStepsProvider()) {
+        self.healthProvider = healthProvider
+    }
 
     private var dayFormatter: DateFormatter {
         let f = DateFormatter()
@@ -51,14 +59,91 @@ final class StepStore: ObservableObject {
 
     /// Call on every scene activation so history stays filled when the app returns.
     func onForeground() {
-        guard CMPedometer.isStepCountingAvailable() else {
+        if CMPedometer.isStepCountingAvailable() {
+            isMock = false
+            statusLabel = "Pedometr (Core Motion)"
+            refreshLastSevenDaysFromPedometer()
+            startLiveUpdatesIfNeeded()
+        } else {
             startMockIfNeeded()
-            return
         }
-        isMock = false
-        statusLabel = "Pedometr (Core Motion)"
-        refreshLastSevenDaysFromPedometer()
-        startLiveUpdatesIfNeeded()
+        Task { await refreshHealthSilentlyIfAllowed() }
+    }
+
+    /// Manual import from Settings: request read access, then pull up to 365 past days.
+    func importStepsFromHealth(dayCount: Int = 365) async -> HealthImportOutcome {
+        guard healthProvider.isAvailable else {
+            let outcome = HealthImportOutcome.unavailable
+            healthImportMessage = message(for: outcome)
+            return outcome
+        }
+        healthImportBusy = true
+        healthImportMessage = "Importowanie…"
+        defer { healthImportBusy = false }
+
+        let granted = await healthProvider.requestReadAccess()
+        guard granted else {
+            let outcome = HealthImportOutcome.denied
+            healthImportMessage = message(for: outcome)
+            return outcome
+        }
+
+        return await runHealthImport(dayCount: dayCount, announce: true)
+    }
+
+    private func refreshHealthSilentlyIfAllowed() async {
+        guard healthProvider.isAvailable, healthProvider.hasReadAccess else { return }
+        guard !isSilentHealthRunning, !healthImportBusy else { return }
+        isSilentHealthRunning = true
+        defer { isSilentHealthRunning = false }
+        _ = await runHealthImport(dayCount: 14, announce: false)
+    }
+
+    private func runHealthImport(dayCount: Int, announce: Bool) async -> HealthImportOutcome {
+        do {
+            let totals = try await healthProvider.dailyStepTotals(
+                dayCount: dayCount,
+                calendar: .current,
+                now: Date(),
+                dayKey: dayKey(for:)
+            )
+            let pastOnly = totals.filter { $0.dayKey != todayKey }
+            if pastOnly.isEmpty {
+                let outcome = HealthImportOutcome.noData
+                if announce { healthImportMessage = message(for: outcome) }
+                return outcome
+            }
+            let merged = HealthStepsImport.merging(
+                history: history,
+                healthDays: totals,
+                todayKey: todayKey,
+                fallbackGoal: dailyGoal
+            )
+            history = merged.history
+            saveHistory()
+            let outcome = HealthImportOutcome.imported(days: merged.importedDayCount)
+            if announce { healthImportMessage = message(for: outcome) }
+            return outcome
+        } catch {
+            let outcome = HealthImportOutcome.failed(message: error.localizedDescription)
+            if announce { healthImportMessage = message(for: outcome) }
+            return outcome
+        }
+    }
+
+    private func message(for outcome: HealthImportOutcome) -> String {
+        switch outcome {
+        case .imported(let days):
+            return "Zaimportowano \(days) dni"
+        case .denied:
+            return "Brak dostępu do Zdrowia. Włącz odczyt kroków w Ustawieniach iPhone’a → Zdrowie → Udostępnianie danych."
+        case .unavailable:
+            return "Zdrowie nie jest dostępne na tym urządzeniu."
+        case .noData:
+            return "Brak danych o krokach w Zdrowiu (albo odczyt został wyłączony)."
+        case .failed(let message):
+            return "Import nieudany: \(message)"
+        }
     }
 
     func addMockSteps(_ delta: Int) {

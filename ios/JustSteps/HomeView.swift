@@ -472,6 +472,54 @@ struct SettingsTab: View {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(JustepsColor.panel)
                 )
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Dane z Zdrowia")
+                        .font(JustepsFont.bold(14))
+                        .foregroundStyle(JustepsColor.ink)
+
+                    Text("Opcjonalnie uzupełnij historię kroków z aplikacji Zdrowie (tylko odczyt, do 365 dni). Dzisiejszy wynik nadal liczy pedometr.")
+                        .font(JustepsFont.regular(13))
+                        .foregroundStyle(JustepsColor.muted)
+
+                    Button {
+                        Task { _ = await steps.importStepsFromHealth() }
+                    } label: {
+                        HStack {
+                            if steps.healthImportBusy {
+                                ProgressView()
+                                    .tint(JustepsColor.bg)
+                            }
+                            Text(steps.healthImportBusy ? "Importowanie…" : "Importuj kroki z Zdrowia")
+                                .font(JustepsFont.bold(15))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .foregroundStyle(steps.healthImportBusy ? JustepsColor.muted : JustepsColor.bg)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(steps.healthImportBusy ? JustepsColor.ringTrack : JustepsColor.energy)
+                        )
+                    }
+                    .disabled(steps.healthImportBusy)
+                    .accessibilityLabel("Importuj kroki z Zdrowia")
+
+                    if let healthMessage = steps.healthImportMessage {
+                        Text(healthMessage)
+                            .font(JustepsFont.regular(13))
+                            .foregroundStyle(
+                                healthMessage.hasPrefix("Zaimportowano")
+                                    ? JustepsColor.energy
+                                    : Color(red: 1, green: 0.45, blue: 0.4)
+                            )
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(18)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(JustepsColor.panel)
+                )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(24)
