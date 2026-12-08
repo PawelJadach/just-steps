@@ -77,9 +77,11 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         _statusLabel.value = applicationContext().getString(R.string.status_mock)
     }
 
-    fun setDailyGoal(goal: Int) {
+    fun setDailyGoal(goal: Int): Boolean {
+        if (!StatsCalculations.isValidGoal(goal)) return false
         repo.setDailyGoal(goal)
         publishFromRepo()
+        return true
     }
 
     private fun startSensing() {

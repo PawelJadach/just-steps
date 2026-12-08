@@ -20,7 +20,8 @@ class StatsCalculationsTest {
         assertEquals(0, stats.bestDaySteps)
         assertNull(stats.bestDayDate)
         assertEquals(0, stats.weekTotal)
-        assertEquals(0, stats.activityStreak)
+        assertEquals(0, stats.goalStreak)
+        assertEquals(0, stats.longestGoalStreak)
     }
 
     @Test
@@ -42,36 +43,8 @@ class StatsCalculationsTest {
         assertEquals(33_000 / 7, stats.averagePerDay)
         assertEquals(12_000, stats.bestDaySteps)
         assertEquals(today.minusDays(4), stats.bestDayDate)
-    }
-
-    @Test
-    fun activityStreak_countsConsecutiveDaysWithSteps() {
-        val history = mapOf(
-            today.minusDays(3) to DayRecord(100, 10_000),
-            today.minusDays(2) to DayRecord(200, 10_000),
-            today.minusDays(1) to DayRecord(300, 10_000),
-            today to DayRecord(400, 10_000),
-        )
-        assertEquals(4, StatsCalculations.activityStreak(history, today))
-    }
-
-    @Test
-    fun activityStreak_skipsIncompleteTodayWithZero() {
-        val history = mapOf(
-            today.minusDays(2) to DayRecord(100, 10_000),
-            today.minusDays(1) to DayRecord(200, 10_000),
-            today to DayRecord(0, 10_000),
-        )
-        assertEquals(2, StatsCalculations.activityStreak(history, today))
-    }
-
-    @Test
-    fun activityStreak_breaksOnMissingDay() {
-        val history = mapOf(
-            today.minusDays(2) to DayRecord(100, 10_000),
-            today to DayRecord(50, 10_000),
-        )
-        assertEquals(1, StatsCalculations.activityStreak(history, today))
+        assertEquals(0, stats.goalStreak)
+        assertEquals(1, stats.longestGoalStreak)
     }
 
     @Test
@@ -122,11 +95,41 @@ class StatsCalculationsTest {
     }
 
     @Test
-    fun snapGoal_roundsToFiveHundredWithinBounds() {
-        assertEquals(10_000, StatsCalculations.snapGoal(10_100))
-        assertEquals(1_000, StatsCalculations.snapGoal(100))
-        assertEquals(50_000, StatsCalculations.snapGoal(99_999))
-        assertEquals(7_500, StatsCalculations.snapGoal(7_400))
+    fun longestGoalStreak_findsBestHistoricalRun() {
+        val history = mapOf(
+            today.minusDays(10) to DayRecord(10_000, 10_000),
+            today.minusDays(9) to DayRecord(11_000, 10_000),
+            today.minusDays(8) to DayRecord(12_000, 10_000),
+            today.minusDays(7) to DayRecord(1_000, 10_000),
+            today.minusDays(3) to DayRecord(10_000, 10_000),
+            today.minusDays(2) to DayRecord(10_000, 10_000),
+            today.minusDays(1) to DayRecord(10_000, 10_000),
+            today to DayRecord(2_000, 10_000),
+        )
+        assertEquals(3, StatsCalculations.longestGoalStreak(history))
+        assertEquals(3, StatsCalculations.goalStreak(history, today))
+        val stats = StatsCalculations.weekStats(history, today)
+        assertEquals(3, stats.goalStreak)
+        assertEquals(3, stats.longestGoalStreak)
+    }
+
+    @Test
+    fun longestGoalStreak_emptyIsZero() {
+        assertEquals(0, StatsCalculations.longestGoalStreak(emptyMap()))
+    }
+
+    @Test
+    fun goalValidation_acceptsRangeAndParsesInput() {
+        assertTrue(StatsCalculations.isValidGoal(1_000))
+        assertTrue(StatsCalculations.isValidGoal(100_000))
+        assertTrue(StatsCalculations.isValidGoal(12_345))
+        assertFalse(StatsCalculations.isValidGoal(999))
+        assertFalse(StatsCalculations.isValidGoal(100_001))
+        assertEquals(1_000, StatsCalculations.coerceGoal(100))
+        assertEquals(100_000, StatsCalculations.coerceGoal(999_999))
+        assertEquals(12_000, StatsCalculations.parseGoalInput("12 000"))
+        assertEquals(null, StatsCalculations.parseGoalInput(""))
+        assertEquals(null, StatsCalculations.parseGoalInput("abc"))
     }
 
     @Test

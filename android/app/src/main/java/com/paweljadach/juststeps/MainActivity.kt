@@ -31,21 +31,24 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,17 +57,23 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.text.NumberFormat
-import java.time.format.TextStyle
+import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private var stepModel: StepViewModel? = null
@@ -474,7 +483,7 @@ private fun StatsScreen(model: StepViewModel) {
                             )
                         }
                         Text(
-                            text = days[index].dayOfWeek.getDisplayName(TextStyle.NARROW, pl),
+                            text = days[index].dayOfWeek.getDisplayName(JavaTextStyle.NARROW, pl),
                             fontFamily = MontserratFamily,
                             fontSize = 11.sp,
                             color = JustepsColor.muted,
@@ -511,10 +520,15 @@ private fun StatsScreen(model: StepViewModel) {
             )
             MetricBlock(
                 modifier = Modifier.weight(1f),
-                label = stringResource(R.string.stats_activity_streak),
-                value = stringResource(R.string.stats_streak_value, stats.activityStreak),
+                label = stringResource(R.string.stats_seria),
+                value = stringResource(R.string.stats_streak_value, stats.goalStreak),
             )
         }
+
+        MetricBlock(
+            label = stringResource(R.string.stats_longest_seria),
+            value = stringResource(R.string.stats_streak_value, stats.longestGoalStreak),
+        )
     }
 }
 
@@ -551,8 +565,52 @@ private fun MetricBlock(
 @Composable
 private fun SettingsScreen(model: StepViewModel) {
     val goal by model.dailyGoal.collectAsState()
-    var sliderValue by remember(goal) { mutableFloatStateOf(goal.toFloat()) }
-    val number = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pl-PL"))
+    var draft by remember { mutableStateOf(goal.toString()) }
+    var errorVisible by remember { mutableStateOf(false) }
+    var savedVisible by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val invalidMessage = stringResource(R.string.settings_goal_invalid)
+
+    LaunchedEffect(goal) {
+        draft = goal.toString()
+    }
+
+    LaunchedEffect(savedVisible) {
+        if (savedVisible) {
+            delay(1_600)
+            savedVisible = false
+        }
+    }
+
+    val parsed = StatsCalculations.parseGoalInput(draft)
+    val draftEmpty = draft.filter { it.isDigit() }.isEmpty()
+    val draftInvalid = !draftEmpty && (parsed == null || !StatsCalculations.isValidGoal(parsed))
+    val canSave = parsed != null && StatsCalculations.isValidGoal(parsed) && parsed != goal
+
+    fun dismissKeyboard() {
+        keyboardController?.hide()
+        focusManager.clearFocus(force = true)
+    }
+
+    fun saveGoal() {
+        val value = StatsCalculations.parseGoalInput(draft)
+        if (value == null || !StatsCalculations.isValidGoal(value)) {
+            errorVisible = true
+            savedVisible = false
+            return
+        }
+        if (value == goal) return
+        if (!model.setDailyGoal(value)) {
+            errorVisible = true
+            savedVisible = false
+            return
+        }
+        draft = value.toString()
+        errorVisible = false
+        savedVisible = true
+        dismissKeyboard()
+    }
 
     Column(
         modifier = Modifier
@@ -581,31 +639,84 @@ private fun SettingsScreen(model: StepViewModel) {
                 fontSize = 14.sp,
                 color = JustepsColor.muted,
             )
-            Text(
-                text = number.format(sliderValue.toInt()),
-                fontFamily = MontserratFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 28.sp,
-                color = JustepsColor.energy,
-            )
-            Slider(
-                value = sliderValue,
-                onValueChange = { sliderValue = StatsCalculations.snapGoal(it.toInt()).toFloat() },
-                onValueChangeFinished = { model.setDailyGoal(sliderValue.toInt()) },
-                valueRange = StatsCalculations.MIN_GOAL.toFloat()..StatsCalculations.MAX_GOAL.toFloat(),
-                steps = ((StatsCalculations.MAX_GOAL - StatsCalculations.MIN_GOAL) / StatsCalculations.GOAL_STEP) - 1,
-                colors = SliderDefaults.colors(
-                    thumbColor = JustepsColor.energy,
-                    activeTrackColor = JustepsColor.energy,
-                    inactiveTrackColor = JustepsColor.ringTrack,
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { next ->
+                    draft = next.filter { it.isDigit() }.take(6)
+                    errorVisible = false
+                    savedVisible = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = TextStyle(
+                    fontFamily = MontserratFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp,
+                    color = JustepsColor.ink,
                 ),
+                suffix = {
+                    Text(
+                        text = stringResource(R.string.settings_goal_suffix),
+                        fontFamily = MontserratFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = JustepsColor.muted,
+                        fontSize = 14.sp,
+                    )
+                },
+                singleLine = true,
+                isError = errorVisible || draftInvalid,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { dismissKeyboard() },
+                ),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = JustepsColor.ink,
+                    unfocusedTextColor = JustepsColor.ink,
+                    cursorColor = JustepsColor.energy,
+                    focusedBorderColor = JustepsColor.energy,
+                    unfocusedBorderColor = JustepsColor.ringTrack,
+                    errorBorderColor = Color(0xFFFF6B6B),
+                    focusedContainerColor = JustepsColor.bg,
+                    unfocusedContainerColor = JustepsColor.bg,
+                    errorContainerColor = JustepsColor.bg,
+                ),
+                shape = RoundedCornerShape(14.dp),
             )
-            Text(
-                text = stringResource(R.string.settings_goal_hint),
-                fontFamily = MontserratFamily,
-                fontSize = 12.sp,
-                color = JustepsColor.muted,
-            )
+            when {
+                errorVisible || draftInvalid -> Text(
+                    text = invalidMessage,
+                    fontFamily = MontserratFamily,
+                    fontSize = 12.sp,
+                    color = Color(0xFFFF6B6B),
+                )
+                savedVisible -> Text(
+                    text = stringResource(R.string.settings_goal_saved),
+                    fontFamily = MontserratFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    color = JustepsColor.energy,
+                )
+            }
+            Button(
+                onClick = { saveGoal() },
+                enabled = canSave,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = JustepsColor.energy,
+                    contentColor = JustepsColor.bg,
+                    disabledContainerColor = JustepsColor.ringTrack,
+                    disabledContentColor = JustepsColor.muted,
+                ),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_goal_save),
+                    fontFamily = MontserratFamily,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
 }
