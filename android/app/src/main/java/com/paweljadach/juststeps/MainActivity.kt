@@ -26,7 +26,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Map
@@ -36,6 +38,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -119,60 +122,86 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class AppTab { Start, Stats, Settings }
+private enum class AppTab { Start, Stats, Calendar }
+
+private sealed interface AppDestination {
+    data object Tabs : AppDestination
+    data object Settings : AppDestination
+}
 
 @Composable
 private fun JuststepsApp(model: StepViewModel) {
+    var destination by remember { mutableStateOf<AppDestination>(AppDestination.Tabs) }
     var tab by remember { mutableIntStateOf(0) }
     val tabs = AppTab.entries
 
-    Scaffold(
-        containerColor = JustepsColor.bg,
-        bottomBar = {
-            NavigationBar(containerColor = JustepsColor.panel) {
-                val colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = JustepsColor.energy,
-                    selectedTextColor = JustepsColor.energy,
-                    unselectedIconColor = JustepsColor.muted,
-                    unselectedTextColor = JustepsColor.muted,
-                    indicatorColor = JustepsColor.bg,
-                )
-                NavigationBarItem(
-                    selected = tab == 0,
-                    onClick = { tab = 0 },
-                    icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_start), fontFamily = MontserratFamily) },
-                    colors = colors,
-                )
-                NavigationBarItem(
-                    selected = tab == 1,
-                    onClick = { tab = 1 },
-                    icon = { Icon(Icons.Filled.BarChart, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_stats), fontFamily = MontserratFamily) },
-                    colors = colors,
-                )
-                NavigationBarItem(
-                    selected = tab == 2,
-                    onClick = { tab = 2 },
-                    icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_settings), fontFamily = MontserratFamily) },
-                    colors = colors,
-                )
+    when (destination) {
+        AppDestination.Settings -> {
+            Scaffold(containerColor = JustepsColor.bg) { padding ->
+                Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    SettingsScreen(
+                        model = model,
+                        onBack = { destination = AppDestination.Tabs },
+                    )
+                }
             }
-        },
-    ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            when (tabs[tab]) {
-                AppTab.Start -> StartScreen(model)
-                AppTab.Stats -> StatsScreen(model)
-                AppTab.Settings -> SettingsScreen(model)
+        }
+        AppDestination.Tabs -> {
+            Scaffold(
+                containerColor = JustepsColor.bg,
+                bottomBar = {
+                    NavigationBar(containerColor = JustepsColor.panel) {
+                        val colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = JustepsColor.energy,
+                            selectedTextColor = JustepsColor.energy,
+                            unselectedIconColor = JustepsColor.muted,
+                            unselectedTextColor = JustepsColor.muted,
+                            indicatorColor = JustepsColor.bg,
+                        )
+                        NavigationBarItem(
+                            selected = tab == 0,
+                            onClick = { tab = 0 },
+                            icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_start), fontFamily = MontserratFamily) },
+                            colors = colors,
+                        )
+                        NavigationBarItem(
+                            selected = tab == 1,
+                            onClick = { tab = 1 },
+                            icon = { Icon(Icons.Filled.BarChart, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_stats), fontFamily = MontserratFamily) },
+                            colors = colors,
+                        )
+                        NavigationBarItem(
+                            selected = tab == 2,
+                            onClick = { tab = 2 },
+                            icon = { Icon(Icons.Filled.CalendarMonth, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_calendar), fontFamily = MontserratFamily) },
+                            colors = colors,
+                        )
+                    }
+                },
+            ) { padding ->
+                Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    when (tabs[tab]) {
+                        AppTab.Start -> StartScreen(
+                            model = model,
+                            onOpenSettings = { destination = AppDestination.Settings },
+                        )
+                        AppTab.Stats -> StatsScreen(model)
+                        AppTab.Calendar -> CalendarScreen(model)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun StartScreen(model: StepViewModel) {
+private fun StartScreen(
+    model: StepViewModel,
+    onOpenSettings: () -> Unit,
+) {
     val steps by model.todaySteps.collectAsState()
     val isMock by model.isMock.collectAsState()
     val goal by model.dailyGoal.collectAsState()
@@ -204,7 +233,13 @@ private fun StartScreen(model: StepViewModel) {
                 color = JustepsColor.ink,
             )
             Spacer(modifier = Modifier.weight(1f))
-            Box(modifier = Modifier.size(40.dp))
+            IconButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.nav_settings),
+                    tint = JustepsColor.muted,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -563,7 +598,10 @@ private fun MetricBlock(
 }
 
 @Composable
-private fun SettingsScreen(model: StepViewModel) {
+private fun SettingsScreen(
+    model: StepViewModel,
+    onBack: () -> Unit,
+) {
     val goal by model.dailyGoal.collectAsState()
     var draft by remember { mutableStateOf(goal.toString()) }
     var errorVisible by remember { mutableStateOf(false) }
@@ -618,13 +656,22 @@ private fun SettingsScreen(model: StepViewModel) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = stringResource(R.string.nav_settings),
-            fontFamily = MontserratFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
-            color = JustepsColor.ink,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                    tint = JustepsColor.ink,
+                )
+            }
+            Text(
+                text = stringResource(R.string.nav_settings),
+                fontFamily = MontserratFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                color = JustepsColor.ink,
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
