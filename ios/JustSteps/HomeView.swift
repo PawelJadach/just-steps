@@ -1,22 +1,20 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case start, stats, challenges, profile
+    case start, stats, settings
 }
 
 struct HomeView: View {
     @EnvironmentObject private var steps: StepStore
     @State private var tab: AppTab = .start
-    private let goal = 10_000
 
     var body: some View {
         VStack(spacing: 0) {
             Group {
                 switch tab {
-                case .start: StartTab(goal: goal)
-                case .stats: StatsStub()
-                case .challenges: ChallengesStub()
-                case .profile: ProfileStub()
+                case .start: StartTab(onOpenSettings: { tab = .settings })
+                case .stats: StatsTab()
+                case .settings: SettingsTab()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -31,10 +29,10 @@ struct HomeView: View {
 
 struct StartTab: View {
     @EnvironmentObject private var steps: StepStore
-    var goal: Int
+    var onOpenSettings: () -> Void
 
     private var progress: Double {
-        min(1, Double(steps.todaySteps) / Double(max(goal, 1)))
+        min(1, Double(steps.todaySteps) / Double(max(steps.dailyGoal, 1)))
     }
 
     private var distanceKm: Double {
@@ -43,6 +41,12 @@ struct StartTab: View {
 
     private var kcal: Int {
         Int(Double(steps.todaySteps) * 0.055)
+    }
+
+    private var streakLabel: String {
+        let n = steps.goalStreakDays
+        if n == 1 { return "1 dzień z rzędu" }
+        return "\(n) dni z rzędu"
     }
 
     var body: some View {
@@ -56,10 +60,14 @@ struct StartTab: View {
                         .tracking(1.4)
                         .foregroundStyle(JustepsColor.ink)
                     Spacer()
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(JustepsColor.muted)
-                        .frame(width: 72, alignment: .trailing)
+                    Button(action: onOpenSettings) {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(JustepsColor.muted)
+                            .frame(width: 72, alignment: .trailing)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Ustawienia")
                 }
                 .padding(.horizontal, 4)
 
@@ -106,6 +114,17 @@ struct StartTab: View {
                         }
                     }
                     .frame(height: 8)
+
+                    HStack(spacing: 8) {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(JustepsColor.energy)
+                        Text(streakLabel)
+                            .font(JustepsFont.bold(13))
+                            .foregroundStyle(JustepsColor.ink)
+                    }
+                    .padding(.top, 2)
+                    .accessibilityLabel("Seria celu: \(streakLabel)")
                 }
                 .padding(.horizontal, 8)
 
@@ -114,21 +133,16 @@ struct StartTab: View {
                         icon: "map.fill",
                         iconColor: JustepsColor.energy,
                         label: "DISTANCE",
-                        value: String(format: "%.1f km", distanceKm),
+                        value: String(format: "%.1f km", distanceKm)
                     )
                     StatCard(
                         icon: "flame.fill",
                         iconColor: Color(red: 1, green: 0.55, blue: 0.2),
                         label: "ENERGY",
-                        value: "\(kcal) kcal",
+                        value: "\(kcal) kcal"
                     )
                 }
                 .padding(.horizontal, 4)
-
-                Text("Rób kroki. Osiągaj więcej.")
-                    .font(JustepsFont.bold(14))
-                    .foregroundStyle(JustepsColor.muted)
-                    .padding(.top, 4)
 
                 if steps.isMock {
                     Button("Dodaj +100 (demo)") {
@@ -175,113 +189,225 @@ struct StatCard: View {
     }
 }
 
-struct StatsStub: View {
+struct StatsTab: View {
+    @EnvironmentObject private var steps: StepStore
+
+    private var week: [(key: String, date: Date, steps: Int)] {
+        StepStats.lastSevenDays(history: steps.history, dayKey: steps.dayKey(for:))
+    }
+
+    private var hasHistory: Bool {
+        StepStats.hasAnyHistory(steps.history)
+    }
+
+    private var weekdayFormatter: DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "pl_PL")
+        f.dateFormat = "EE"
+        return f
+    }
+
+    private var dayFormatter: DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "pl_PL")
+        f.dateFormat = "d MMM"
+        return f
+    }
+
     var body: some View {
-        StubScaffold(title: "Statystyki", detail: "Dystans, kalorie i historia aktywności.") {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(JustepsColor.panel)
-                .frame(height: 140)
-                .overlay {
-                    HStack(spacing: 18) {
-                        ForEach([0.45, 0.7, 0.55, 0.9, 0.6, 0.8, 0.75], id: \.self) { h in
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(JustepsColor.energy.opacity(0.35 + h * 0.65))
-                                .frame(width: 18, height: 90 * h)
-                        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Statystyki")
+                    .font(JustepsFont.bold(28))
+                    .foregroundStyle(JustepsColor.ink)
+
+                if !hasHistory {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Brak danych")
+                            .font(JustepsFont.bold(16))
+                            .foregroundStyle(JustepsColor.ink)
+                        Text("Gdy zaczniesz zbierać kroki, zobaczysz tu historię, średnią i serie.")
+                            .font(JustepsFont.regular(14))
+                            .foregroundStyle(JustepsColor.muted)
                     }
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(18)
+                    .background(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(JustepsColor.panel)
+                    )
+                } else {
+                    todayBlock
+                    weekChart
+                    metricsGrid
                 }
-        }
-    }
-}
-
-struct ChallengesStub: View {
-    var body: some View {
-        StubScaffold(title: "Wyzwania", detail: "Cele dzienne i tygodniowe.") {
-            VStack(spacing: 10) {
-                ChallengeRow(title: "10 000 kroków", subtitle: "Cel dzienny", progress: 0.75)
-                ChallengeRow(title: "50 km w tygodniu", subtitle: "Cel tygodniowy", progress: 0.4)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+            .padding(.bottom, 12)
         }
     }
-}
 
-struct ChallengeRow: View {
-    var title: String
-    var subtitle: String
-    var progress: Double
-
-    var body: some View {
+    private var todayBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(JustepsFont.bold(15))
-                .foregroundStyle(JustepsColor.ink)
-            Text(subtitle)
-                .font(JustepsFont.regular(12))
+            Text("DZIŚ")
+                .font(JustepsFont.bold(11))
+                .tracking(1)
                 .foregroundStyle(JustepsColor.muted)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(JustepsColor.ringTrack)
-                    Capsule().fill(JustepsColor.energy).frame(width: geo.size.width * progress)
-                }
-            }
-            .frame(height: 6)
-        }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(JustepsColor.panel))
-    }
-}
-
-struct ProfileStub: View {
-    var body: some View {
-        StubScaffold(title: "Profil", detail: "Ustawienia, cele i personalizacja.") {
-            VStack(alignment: .leading, spacing: 12) {
-                ProfileRow(label: "Cel dzienny", value: "10 000")
-                ProfileRow(label: "Jednostki", value: "km / kcal")
-                ProfileRow(label: "Powiadomienia", value: "Wkrótce")
-            }
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(JustepsColor.panel))
-        }
-    }
-}
-
-struct ProfileRow: View {
-    var label: String
-    var value: String
-
-    var body: some View {
-        HStack {
-            Text(label)
+            Text(steps.todaySteps.formatted(.number.grouping(.automatic)))
+                .font(JustepsFont.bold(36))
+                .foregroundStyle(JustepsColor.ink)
+                .monospacedDigit()
+            Text("kroków")
                 .font(JustepsFont.regular(14))
                 .foregroundStyle(JustepsColor.muted)
-            Spacer()
-            Text(value)
-                .font(JustepsFont.bold(14))
-                .foregroundStyle(JustepsColor.ink)
-        }
-    }
-}
-
-struct StubScaffold<Content: View>: View {
-    var title: String
-    var detail: String
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(title)
-                .font(JustepsFont.bold(28))
-                .foregroundStyle(JustepsColor.ink)
-            Text(detail)
-                .font(JustepsFont.regular(14))
-                .foregroundStyle(JustepsColor.muted)
-            content
-            Spacer()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
+        .padding(18)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(JustepsColor.panel)
+        )
+    }
+
+    private var weekChart: some View {
+        let maxSteps = max(week.map(\.steps).max() ?? 0, 1)
+        return VStack(alignment: .leading, spacing: 14) {
+            Text("OSTATNIE 7 DNI")
+                .font(JustepsFont.bold(11))
+                .tracking(1)
+                .foregroundStyle(JustepsColor.muted)
+
+            HStack(alignment: .bottom, spacing: 10) {
+                ForEach(week, id: \.key) { day in
+                    VStack(spacing: 8) {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(day.steps > 0 ? JustepsColor.energy : JustepsColor.ringTrack)
+                            .frame(height: max(8, 110 * CGFloat(day.steps) / CGFloat(maxSteps)))
+                        Text(weekdayFormatter.string(from: day.date).replacingOccurrences(of: ".", with: ""))
+                            .font(JustepsFont.bold(10))
+                            .foregroundStyle(JustepsColor.muted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 140, alignment: .bottom)
+        }
+        .padding(18)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(JustepsColor.panel)
+        )
+    }
+
+    private var metricsGrid: some View {
+        let average = StepStats.averageStepsPerDay(in: week)
+        let best = StepStats.bestDay(in: week)
+        let total = StepStats.totalSteps(in: week)
+        let streak = steps.activityStreakDays
+
+        return VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                metricCard(
+                    title: "Średnia / dzień",
+                    value: average > 0 ? average.formatted(.number.grouping(.automatic)) : "—"
+                )
+                metricCard(
+                    title: "Najlepszy dzień",
+                    value: best.map { "\($0.steps.formatted(.number.grouping(.automatic)))" } ?? "—",
+                    detail: best.map { dayFormatter.string(from: $0.date) }
+                )
+            }
+            HStack(spacing: 12) {
+                metricCard(
+                    title: "Suma w tygodniu",
+                    value: total.formatted(.number.grouping(.automatic))
+                )
+                metricCard(
+                    title: "Seria z krokami",
+                    value: streakLabel(streak)
+                )
+            }
+        }
+    }
+
+    private func metricCard(title: String, value: String, detail: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title.uppercased())
+                .font(JustepsFont.bold(10))
+                .tracking(0.8)
+                .foregroundStyle(JustepsColor.muted)
+            Text(value)
+                .font(JustepsFont.bold(22))
+                .foregroundStyle(JustepsColor.ink)
+                .monospacedDigit()
+            if let detail {
+                Text(detail)
+                    .font(JustepsFont.regular(12))
+                    .foregroundStyle(JustepsColor.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(JustepsColor.panel)
+        )
+    }
+
+    private func streakLabel(_ n: Int) -> String {
+        if n == 1 { return "1 dzień" }
+        return "\(n) dni"
+    }
+}
+
+struct SettingsTab: View {
+    @EnvironmentObject private var steps: StepStore
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Ustawienia")
+                    .font(JustepsFont.bold(28))
+                    .foregroundStyle(JustepsColor.ink)
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("CEL DZIENNY")
+                        .font(JustepsFont.bold(11))
+                        .tracking(1)
+                        .foregroundStyle(JustepsColor.muted)
+
+                    Text(steps.dailyGoal.formatted(.number.grouping(.automatic)))
+                        .font(JustepsFont.bold(36))
+                        .foregroundStyle(JustepsColor.ink)
+                        .monospacedDigit()
+
+                    Text("kroków")
+                        .font(JustepsFont.regular(14))
+                        .foregroundStyle(JustepsColor.muted)
+
+                    Stepper(value: Binding(
+                        get: { steps.dailyGoal },
+                        set: { steps.setDailyGoal($0) }
+                    ), in: StepStore.minGoal...StepStore.maxGoal, step: StepStore.goalStep) {
+                        Text("Zmień cel")
+                            .font(JustepsFont.bold(14))
+                            .foregroundStyle(JustepsColor.ink)
+                    }
+                    .tint(JustepsColor.energy)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(18)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(JustepsColor.panel)
+                )
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+        }
     }
 }
 
@@ -292,8 +418,7 @@ struct BottomNav: View {
         HStack {
             navItem(.start, "house.fill", "Start")
             navItem(.stats, "chart.bar.fill", "Statystyki")
-            navItem(.challenges, "trophy.fill", "Wyzwania")
-            navItem(.profile, "person.fill", "Profil")
+            navItem(.settings, "gearshape.fill", "Ustawienia")
         }
         .padding(.horizontal, 6)
         .padding(.top, 10)
