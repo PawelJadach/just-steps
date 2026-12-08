@@ -11,10 +11,9 @@ import WidgetKit
 /// so days the app was not opened still get real totals (CMPedometer retains them).
 @MainActor
 final class StepStore: ObservableObject {
-    static let minGoal = 1_000
-    static let maxGoal = 50_000
-    static let goalStep = 500
-    static let defaultGoal = 10_000
+    nonisolated static let minGoal = 1_000
+    nonisolated static let maxGoal = 100_000
+    nonisolated static let defaultGoal = 10_000
 
     @Published private(set) var todaySteps: Int = 0
     @Published private(set) var history: [String: DayRecord] = [:]
@@ -90,13 +89,17 @@ final class StepStore: ObservableObject {
         StepStats.goalStreak(history: history, dayKey: dayKey(for:))
     }
 
-    var activityStreakDays: Int {
-        StepStats.activityStreak(history: history, dayKey: dayKey(for:))
+    var longestGoalStreakDays: Int {
+        StepStats.longestGoalStreak(history: history, dayKey: dayKey(for:))
     }
 
-    static func clampGoal(_ value: Int) -> Int {
-        let stepped = Int((Double(value) / Double(goalStep)).rounded()) * goalStep
-        return min(maxGoal, max(minGoal, stepped))
+    nonisolated static func clampGoal(_ value: Int) -> Int {
+        min(maxGoal, max(minGoal, value))
+    }
+
+    /// `true` when `value` is an allowed daily goal (inclusive range).
+    nonisolated static func isValidGoal(_ value: Int) -> Bool {
+        value >= minGoal && value <= maxGoal
     }
 
     // MARK: - Pedometer

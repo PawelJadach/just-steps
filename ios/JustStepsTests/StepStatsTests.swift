@@ -70,15 +70,36 @@ final class StepStatsTests: XCTestCase {
         XCTAssertEqual(streak, 1)
     }
 
-    func testActivityStreakCountsAnySteps() {
-        let today = date("2026-03-10")
+    func testLongestGoalStreakFindsBestRun() {
         let history = [
-            "2026-03-08": record(100),
-            "2026-03-09": record(50),
-            "2026-03-10": record(0),
+            "2026-03-01": record(10_000),
+            "2026-03-02": record(11_000),
+            "2026-03-03": record(12_000),
+            "2026-03-04": record(1_000), // break
+            "2026-03-05": record(10_000),
+            "2026-03-06": record(10_000),
         ]
-        let streak = StepStats.activityStreak(history: history, calendar: calendar, today: today, dayKey: key)
-        XCTAssertEqual(streak, 2)
+        let longest = StepStats.longestGoalStreak(history: history, calendar: calendar, dayKey: key)
+        XCTAssertEqual(longest, 3)
+    }
+
+    func testLongestGoalStreakZeroWhenNoneMet() {
+        let history = [
+            "2026-03-01": record(100),
+            "2026-03-02": record(200),
+        ]
+        XCTAssertEqual(StepStats.longestGoalStreak(history: history, calendar: calendar, dayKey: key), 0)
+    }
+
+    func testClampGoalRange() {
+        XCTAssertEqual(StepStore.clampGoal(500), 1_000)
+        XCTAssertEqual(StepStore.clampGoal(50_000), 50_000)
+        XCTAssertEqual(StepStore.clampGoal(100_000), 100_000)
+        XCTAssertEqual(StepStore.clampGoal(150_000), 100_000)
+        XCTAssertTrue(StepStore.isValidGoal(1_000))
+        XCTAssertTrue(StepStore.isValidGoal(100_000))
+        XCTAssertFalse(StepStore.isValidGoal(999))
+        XCTAssertFalse(StepStore.isValidGoal(100_001))
     }
 
     func testWeekTotalsAndAverageIgnoreEmptyDaysInAverage() {
@@ -95,17 +116,5 @@ final class StepStatsTests: XCTestCase {
         XCTAssertEqual(StepStats.bestDay(in: week)?.steps, 5_000)
         XCTAssertTrue(StepStats.hasAnyHistory(history))
         XCTAssertFalse(StepStats.hasAnyHistory([:]))
-    }
-
-    func testActivityStreakBreaksOnZeroDay() {
-        let today = date("2026-03-10")
-        let history = [
-            "2026-03-07": record(1_000),
-            "2026-03-08": record(0),
-            "2026-03-09": record(2_000),
-            "2026-03-10": record(3_000),
-        ]
-        let streak = StepStats.activityStreak(history: history, calendar: calendar, today: today, dayKey: key)
-        XCTAssertEqual(streak, 2)
     }
 }

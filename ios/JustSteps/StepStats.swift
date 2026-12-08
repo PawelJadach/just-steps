@@ -6,24 +6,6 @@ struct DayRecord: Codable, Equatable, Sendable {
 }
 
 enum StepStats {
-    /// Consecutive days with any steps (`> 0`), counting back from `today`.
-    /// If today has no steps yet, the streak continues from yesterday.
-    static func activityStreak(
-        history: [String: DayRecord],
-        calendar: Calendar = .current,
-        today: Date = Date(),
-        dayKey: (Date) -> String
-    ) -> Int {
-        consecutiveDays(
-            history: history,
-            calendar: calendar,
-            today: today,
-            dayKey: dayKey,
-            includeTodayIf: { $0.steps > 0 },
-            continues: { $0.steps > 0 }
-        )
-    }
-
     /// Consecutive days where steps met that day's stored goal.
     /// If today's goal is not reached yet, the streak continues from yesterday
     /// (today does not break it).
@@ -38,9 +20,41 @@ enum StepStats {
             calendar: calendar,
             today: today,
             dayKey: dayKey,
-            includeTodayIf: { $0.steps >= max($0.goal, 1) },
-            continues: { $0.steps >= max($0.goal, 1) }
+            includeTodayIf: { metGoal($0) },
+            continues: { metGoal($0) }
         )
+    }
+
+    /// Longest run of consecutive calendar days that each met their stored goal.
+    static func longestGoalStreak(
+        history: [String: DayRecord],
+        calendar: Calendar = .current,
+        dayKey: (Date) -> String
+    ) -> Int {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+
+        let dates = history.keys.compactMap { formatter.date(from: $0) }.map { calendar.startOfDay(for: $0) }.sorted()
+        guard let first = dates.first, let last = dates.last else { return 0 }
+
+        var best = 0
+        var current = 0
+        var cursor = first
+        while cursor <= last {
+            let key = dayKey(cursor)
+            if let record = history[key], metGoal(record) {
+                current += 1
+                best = max(best, current)
+            } else {
+                current = 0
+            }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return best
     }
 
     /// Last 7 calendar days ending at `today` (oldest → newest).
@@ -79,6 +93,10 @@ enum StepStats {
     }
 
     // MARK: - Private
+
+    private static func metGoal(_ record: DayRecord) -> Bool {
+        record.steps >= max(record.goal, 1)
+    }
 
     private static func consecutiveDays(
         history: [String: DayRecord],
