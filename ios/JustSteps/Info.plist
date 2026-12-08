@@ -37,7 +37,7 @@
 	<dict/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Fonts/Montserrat-Variable.ttf</string>
+		<string>Montserrat-Variable.ttf</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
