@@ -11,11 +11,33 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class StepsWidgetProvider : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            -> {
+                WidgetRefreshScheduler.ensurePeriodicRefresh(context)
+                refreshAll(context)
+            }
+            WidgetRefreshScheduler.ACTION_MIDNIGHT -> {
+                // Show 0 for the new local day, then arm the next midnight alarm.
+                WidgetRefreshScheduler.scheduleMidnightAlarm(context)
+                refreshAll(context)
+            }
+            else -> super.onReceive(context, intent)
+        }
+    }
+
+    override fun onEnabled(context: Context) {
+        WidgetRefreshScheduler.ensurePeriodicRefresh(context)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
+        WidgetRefreshScheduler.ensurePeriodicRefresh(context)
         for (id in appWidgetIds) {
             appWidgetManager.updateAppWidget(id, buildViews(context))
         }
