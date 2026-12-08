@@ -13,6 +13,11 @@ struct JustStepsProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (JustStepsEntry) -> Void) {
+        // Gallery / locked snapshots must be instant — never wait on Core Motion.
+        if context.isPreview {
+            completion(JustStepsEntry(date: Date(), steps: StepSharedStore.loadTodayCount()))
+            return
+        }
         StepSharedStore.fetchTodayStepsFromPedometer { steps in
             completion(JustStepsEntry(date: Date(), steps: steps))
         }
