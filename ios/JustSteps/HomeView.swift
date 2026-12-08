@@ -312,7 +312,8 @@ struct StatsTab: View {
         let average = StepStats.averageStepsPerDay(in: week)
         let best = StepStats.bestDay(in: week)
         let total = StepStats.totalSteps(in: week)
-        let streak = steps.activityStreakDays
+        let streak = steps.goalStreakDays
+        let longest = steps.longestGoalStreakDays
 
         return VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -332,10 +333,14 @@ struct StatsTab: View {
                     value: total.formatted(.number.grouping(.automatic))
                 )
                 metricCard(
-                    title: "Seria z krokami",
+                    title: "Seria",
                     value: streakLabel(streak)
                 )
             }
+            metricCard(
+                title: "Najdłuższa seria",
+                value: streakLabel(longest)
+            )
         }
     }
 
@@ -364,13 +369,28 @@ struct StatsTab: View {
     }
 
     private func streakLabel(_ n: Int) -> String {
-        if n == 1 { return "1 dzień" }
-        return "\(n) dni"
+        if n == 1 { return "1 dzień z rzędu" }
+        return "\(n) dni z rzędu"
     }
 }
 
 struct SettingsTab: View {
     @EnvironmentObject private var steps: StepStore
+    @State private var goalText = ""
+    @State private var inlineMessage: String?
+    @State private var savedFlash = false
+    @FocusState private var goalFieldFocused: Bool
+
+    private var parsedGoal: Int? {
+        let digits = goalText.filter(\.isNumber)
+        guard !digits.isEmpty, let value = Int(digits) else { return nil }
+        return value
+    }
+
+    private var canSave: Bool {
+        guard let value = parsedGoal else { return false }
+        return StepStore.isValidGoal(value) && value != steps.dailyGoal
+    }
 
     var body: some View {
         ScrollView {
@@ -380,29 +400,56 @@ struct SettingsTab: View {
                     .foregroundStyle(JustepsColor.ink)
 
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("CEL DZIENNY")
-                        .font(JustepsFont.bold(11))
-                        .tracking(1)
-                        .foregroundStyle(JustepsColor.muted)
-
-                    Text(steps.dailyGoal.formatted(.number.grouping(.automatic)))
-                        .font(JustepsFont.bold(36))
+                    Text("Cel dzienny")
+                        .font(JustepsFont.bold(14))
                         .foregroundStyle(JustepsColor.ink)
-                        .monospacedDigit()
 
-                    Text("kroków")
-                        .font(JustepsFont.regular(14))
-                        .foregroundStyle(JustepsColor.muted)
-
-                    Stepper(value: Binding(
-                        get: { steps.dailyGoal },
-                        set: { steps.setDailyGoal($0) }
-                    ), in: StepStore.minGoal...StepStore.maxGoal, step: StepStore.goalStep) {
-                        Text("Zmień cel")
-                            .font(JustepsFont.bold(14))
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        TextField("", text: $goalText)
+                            .keyboardType(.numberPad)
+                            .font(JustepsFont.bold(28))
                             .foregroundStyle(JustepsColor.ink)
+                            .monospacedDigit()
+                            .focused($goalFieldFocused)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(JustepsColor.bg)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(JustepsColor.ringTrack, lineWidth: 1)
+                            )
+                            .onChange(of: goalText) { _, _ in
+                                savedFlash = false
+                                refreshInlineMessage()
+                            }
+
+                        Text("kroków")
+                            .font(JustepsFont.regular(14))
+                            .foregroundStyle(JustepsColor.muted)
                     }
-                    .tint(JustepsColor.energy)
+
+                    if let inlineMessage {
+                        Text(inlineMessage)
+                            .font(JustepsFont.regular(13))
+                            .foregroundStyle(savedFlash ? JustepsColor.energy : Color(red: 1, green: 0.45, blue: 0.4))
+                    }
+
+                    Button(action: saveGoal) {
+                        Text("Zapisz")
+                            .font(JustepsFont.bold(15))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .foregroundStyle(canSave ? JustepsColor.bg : JustepsColor.muted)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .fill(canSave ? JustepsColor.energy : JustepsColor.ringTrack)
+                            )
+                    }
+                    .disabled(!canSave)
+                    .accessibilityLabel("Zapisz cel dzienny")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
@@ -414,6 +461,60 @@ struct SettingsTab: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(24)
         }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Gotowe") {
+                    goalFieldFocused = false
+                }
+                .font(JustepsFont.bold(15))
+                .foregroundStyle(JustepsColor.energy)
+            }
+        }
+        .onAppear {
+            goalText = "\(steps.dailyGoal)"
+            inlineMessage = nil
+            savedFlash = false
+        }
+    }
+
+    private func refreshInlineMessage() {
+        let digits = goalText.filter(\.isNumber)
+        if digits.isEmpty {
+            inlineMessage = nil
+            return
+        }
+        guard let value = Int(digits) else {
+            inlineMessage = "Podaj liczbę od 1 000 do 100 000."
+            return
+        }
+        if StepStore.isValidGoal(value) {
+            if !savedFlash {
+                inlineMessage = nil
+            }
+        } else {
+            inlineMessage = "Cel musi być między 1 000 a 100 000."
+            savedFlash = false
+        }
+    }
+
+    private func saveGoal() {
+        let digits = goalText.filter(\.isNumber)
+        guard !digits.isEmpty, let value = Int(digits) else {
+            inlineMessage = "Podaj liczbę od 1 000 do 100 000."
+            savedFlash = false
+            return
+        }
+        guard StepStore.isValidGoal(value) else {
+            inlineMessage = "Cel musi być między 1 000 a 100 000."
+            savedFlash = false
+            return
+        }
+        steps.setDailyGoal(value)
+        goalText = "\(steps.dailyGoal)"
+        goalFieldFocused = false
+        savedFlash = true
+        inlineMessage = "Zapisano"
     }
 }
 
