@@ -17,10 +17,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 class StepViewModel(application: Application) : AndroidViewModel(application), SensorEventListener {
-    private val prefs = application.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val prefs = StepPrefs.prefs(application)
     private val sensorManager = application.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val stepCounter = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
@@ -47,7 +46,6 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
 
     /** Cumulative hardware counter at the start of today (or first reading). */
     private var baseline: Float? = null
-    private val dayFmt = DateTimeFormatter.ISO_LOCAL_DATE
 
     init {
         loadPersisted()
@@ -70,7 +68,7 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
     fun setDailyGoal(goal: Int) {
         val snapped = StatsCalculations.snapGoal(goal)
         _dailyGoal.value = snapped
-        prefs.edit().putInt(KEY_GOAL, snapped).apply()
+        prefs.edit().putInt(StepPrefs.KEY_GOAL, snapped).apply()
         // Refresh today's history entry with the new goal without rewriting older days.
         persist(_todaySteps.value)
     }
@@ -104,17 +102,17 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         if (event?.sensor?.type != Sensor.TYPE_STEP_COUNTER) return
         val total = event.values.firstOrNull() ?: return
         viewModelScope.launch {
-            val day = todayKey()
-            val savedDay = prefs.getString(KEY_DAY, null)
-            val savedBaseline = prefs.getFloat(KEY_BASELINE, -1f)
+            val day = StepPrefs.todayKey()
+            val savedDay = prefs.getString(StepPrefs.KEY_DAY, null)
+            val savedBaseline = prefs.getFloat(StepPrefs.KEY_BASELINE, -1f)
 
             if (savedDay == day && savedBaseline >= 0f) {
                 baseline = savedBaseline
             } else {
                 baseline = total
                 prefs.edit()
-                    .putString(KEY_DAY, day)
-                    .putFloat(KEY_BASELINE, total)
+                    .putString(StepPrefs.KEY_DAY, day)
+                    .putFloat(StepPrefs.KEY_BASELINE, total)
                     .apply()
             }
 
@@ -134,15 +132,15 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
 
     private fun loadPersisted() {
         val goal = StatsCalculations.snapGoal(
-            prefs.getInt(KEY_GOAL, StatsCalculations.DEFAULT_GOAL),
+            prefs.getInt(StepPrefs.KEY_GOAL, StatsCalculations.DEFAULT_GOAL),
         )
         _dailyGoal.value = goal
 
-        val loaded = DayHistoryCodec.decode(prefs.getString(KEY_HISTORY, null)).toMutableMap()
-        val savedDay = prefs.getString(KEY_DAY, null)
+        val loaded = DayHistoryCodec.decode(prefs.getString(StepPrefs.KEY_HISTORY, null)).toMutableMap()
+        val savedDay = prefs.getString(StepPrefs.KEY_DAY, null)
         val today = LocalDate.now()
-        if (savedDay == todayKey()) {
-            val count = prefs.getInt(KEY_COUNT, 0)
+        if (savedDay == StepPrefs.todayKey()) {
+            val count = prefs.getInt(StepPrefs.KEY_COUNT, 0)
             _todaySteps.value = count
             loaded[today] = DayRecord(steps = count, goal = goal)
         } else {
@@ -161,19 +159,18 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         refreshDerived(next, today)
 
         prefs.edit()
-            .putInt(KEY_COUNT, count)
-            .putString(KEY_DAY, todayKey())
-            .putInt(KEY_GOAL, goal)
-            .putString(KEY_HISTORY, DayHistoryCodec.encode(next))
+            .putInt(StepPrefs.KEY_COUNT, count)
+            .putString(StepPrefs.KEY_DAY, StepPrefs.todayKey())
+            .putInt(StepPrefs.KEY_GOAL, goal)
+            .putString(StepPrefs.KEY_HISTORY, DayHistoryCodec.encode(next))
             .apply()
+        StepsWidgetProvider.refreshAll(getApplication())
     }
 
     private fun refreshDerived(history: Map<LocalDate, DayRecord>, today: LocalDate) {
         _weekStats.value = StatsCalculations.weekStats(history, today)
         _goalStreak.value = StatsCalculations.goalStreak(history, today)
     }
-
-    private fun todayKey(): String = LocalDate.now().format(dayFmt)
 
     private fun applicationContext(): Context = getApplication()
 
@@ -183,14 +180,5 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
             context,
             Manifest.permission.ACTIVITY_RECOGNITION,
         ) == PackageManager.PERMISSION_GRANTED
-    }
-
-    companion object {
-        private const val PREFS = "just_steps"
-        private const val KEY_COUNT = "last_count"
-        private const val KEY_DAY = "last_day"
-        private const val KEY_BASELINE = "step_baseline"
-        private const val KEY_GOAL = "daily_goal"
-        private const val KEY_HISTORY = "day_history"
     }
 }
