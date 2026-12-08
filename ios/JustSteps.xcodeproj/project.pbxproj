@@ -17,6 +17,15 @@
 		B1000000000000000000004A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000004A /* PrivacyInfo.xcprivacy */; };
 		B10000000000000000000060 /* Montserrat-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000060 /* Montserrat-Variable.ttf */; };
 		B10000000000000000000070 /* StepStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000070 /* StepStatsTests.swift */; };
+		B10000000000000000000008 /* StepSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* StepSharedStore.swift */; };
+		W20000000000000000000001 /* JustStepsWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000001 /* JustStepsWidgetBundle.swift */; };
+		W20000000000000000000002 /* JustStepsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000002 /* JustStepsWidget.swift */; };
+		W20000000000000000000003 /* StepSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* StepSharedStore.swift */; };
+		W2000000000000000000000A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = W2F00000000000000000000A /* Assets.xcassets */; };
+		W20000000000000000000060 /* Montserrat-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000060 /* Montserrat-Variable.ttf */; };
+		W20000000000000000000090 /* JustStepsWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000030 /* JustStepsWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		W20000000000000000000091 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000091 /* WidgetKit.framework */; };
+		W20000000000000000000092 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000092 /* SwiftUI.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,7 +52,42 @@
 		F10000000000000000000030 /* JustSteps.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JustSteps.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F10000000000000000000070 /* StepStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepStatsTests.swift; sourceTree = "<group>"; };
 		F10000000000000000000071 /* JustStepsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JustStepsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000007 /* JustSteps.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JustSteps.entitlements; sourceTree = "<group>"; };
+		F10000000000000000000008 /* StepSharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepSharedStore.swift; sourceTree = "<group>"; };
+		W2F000000000000000000001 /* JustStepsWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustStepsWidgetBundle.swift; sourceTree = "<group>"; };
+		W2F000000000000000000002 /* JustStepsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JustStepsWidget.swift; sourceTree = "<group>"; };
+		W2F000000000000000000007 /* JustStepsWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JustStepsWidget.entitlements; sourceTree = "<group>"; };
+		W2F00000000000000000000A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		W2F000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		W2F000000000000000000060 /* Montserrat-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Variable.ttf"; sourceTree = "<group>"; };
+		W2F000000000000000000030 /* JustStepsWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = JustStepsWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		W2F000000000000000000091 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		W2F000000000000000000092 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
+
+/* Begin PBXContainerItemProxy section */
+		W2P000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = W2T000000000000000000001;
+			remoteInfo = JustStepsWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		W2P000000000000000000010 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				W20000000000000000000090 /* JustStepsWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		P10000000000000000000002 /* Frameworks */ = {
@@ -60,6 +104,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		W2P000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				W20000000000000000000091 /* WidgetKit.framework in Frameworks */,
+				W20000000000000000000092 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -67,7 +120,9 @@
 			isa = PBXGroup;
 			children = (
 				G10000000000000000000002 /* JustSteps */,
+				W2G000000000000000000001 /* JustStepsWidget */,
 				G10000000000000000000005 /* JustStepsTests */,
+				W2G000000000000000000005 /* Frameworks */,
 				G10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -78,7 +133,9 @@
 				F10000000000000000000001 /* JustStepsApp.swift */,
 				F10000000000000000000002 /* HomeView.swift */,
 				F10000000000000000000003 /* StepStore.swift */,
+				F10000000000000000000008 /* StepSharedStore.swift */,
 				F10000000000000000000006 /* StepStats.swift */,
+				F10000000000000000000007 /* JustSteps.entitlements */,
 				F10000000000000000000004 /* JustepsMark.swift */,
 				F10000000000000000000005 /* Theme.swift */,
 				G10000000000000000000004 /* Fonts */,
@@ -109,9 +166,32 @@
 			isa = PBXGroup;
 			children = (
 				F10000000000000000000030 /* JustSteps.app */,
+				W2F000000000000000000030 /* JustStepsWidgetExtension.appex */,
 				F10000000000000000000071 /* JustStepsTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		W2G000000000000000000001 /* JustStepsWidget */ = {
+			isa = PBXGroup;
+			children = (
+				W2F000000000000000000001 /* JustStepsWidgetBundle.swift */,
+				W2F000000000000000000002 /* JustStepsWidget.swift */,
+				W2F000000000000000000007 /* JustStepsWidget.entitlements */,
+				W2F00000000000000000000A /* Assets.xcassets */,
+				W2F000000000000000000060 /* Montserrat-Variable.ttf */,
+				W2F000000000000000000011 /* Info.plist */,
+			);
+			path = JustStepsWidget;
+			sourceTree = "<group>";
+		};
+		W2G000000000000000000005 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				W2F000000000000000000091 /* WidgetKit.framework */,
+				W2F000000000000000000092 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -124,15 +204,34 @@
 				P10000000000000000000001 /* Sources */,
 				P10000000000000000000002 /* Frameworks */,
 				P10000000000000000000003 /* Resources */,
+				W2P000000000000000000010 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				W2D000000000000000000001 /* PBXTargetDependency */,
 			);
 			name = JustSteps;
 			productName = JustSteps;
 			productReference = F10000000000000000000030 /* JustSteps.app */;
 			productType = "com.apple.product-type.application";
+		};
+		W2T000000000000000000001 /* JustStepsWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = W2C000000000000000000004 /* Build configuration list for PBXNativeTarget "JustStepsWidgetExtension" */;
+			buildPhases = (
+				W2P000000000000000000011 /* Sources */,
+				W2P000000000000000000002 /* Frameworks */,
+				W2P000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = JustStepsWidgetExtension;
+			productName = JustStepsWidgetExtension;
+			productReference = W2F000000000000000000030 /* JustStepsWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		T10000000000000000000002 /* JustStepsTests */ = {
 			isa = PBXNativeTarget;
@@ -169,6 +268,9 @@
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = T10000000000000000000001;
 					};
+					W2T000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
 				};
 			};
 			buildConfigurationList = C10000000000000000000001 /* Build configuration list for PBXProject "JustSteps" */;
@@ -186,6 +288,7 @@
 			projectRoot = "";
 			targets = (
 				T10000000000000000000001 /* JustSteps */,
+				W2T000000000000000000001 /* JustStepsWidgetExtension */,
 				T10000000000000000000002 /* JustStepsTests */,
 			);
 		};
@@ -209,6 +312,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		W2P000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				W2000000000000000000000A /* Assets.xcassets in Resources */,
+				W20000000000000000000060 /* Montserrat-Variable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -219,6 +331,7 @@
 				B10000000000000000000001 /* JustStepsApp.swift in Sources */,
 				B10000000000000000000002 /* HomeView.swift in Sources */,
 				B10000000000000000000003 /* StepStore.swift in Sources */,
+				B10000000000000000000008 /* StepSharedStore.swift in Sources */,
 				B10000000000000000000006 /* StepStats.swift in Sources */,
 				B10000000000000000000004 /* JustepsMark.swift in Sources */,
 				B10000000000000000000005 /* Theme.swift in Sources */,
@@ -233,6 +346,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		W2P000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				W20000000000000000000001 /* JustStepsWidgetBundle.swift in Sources */,
+				W20000000000000000000002 /* JustStepsWidget.swift in Sources */,
+				W20000000000000000000003 /* StepSharedStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -240,6 +363,11 @@
 			isa = PBXTargetDependency;
 			target = T10000000000000000000001 /* JustSteps */;
 			targetProxy = I10000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		W2D000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = W2T000000000000000000001 /* JustStepsWidgetExtension */;
+			targetProxy = W2P000000000000000000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -294,6 +422,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = JustSteps/JustSteps.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = TNVMVJQJL6;
@@ -320,6 +449,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = JustSteps/JustSteps.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = TNVMVJQJL6;
@@ -384,6 +514,58 @@
 			};
 			name = Release;
 		};
+		W2C000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = JustStepsWidget/JustStepsWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JustStepsWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paweljadach.juststeps.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		W2C000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = JustStepsWidget/JustStepsWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JustStepsWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paweljadach.juststeps.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -410,6 +592,15 @@
 			buildConfigurations = (
 				C10000000000000000000008 /* Debug */,
 				C10000000000000000000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		W2C000000000000000000004 /* Build configuration list for PBXNativeTarget "JustStepsWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				W2C000000000000000000005 /* Debug */,
+				W2C000000000000000000006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
