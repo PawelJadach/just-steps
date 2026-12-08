@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>juststeps Android</title>
+<style>
+@font-face{font-family:Montserrat;src:url("../site/fonts/Montserrat-Variable.ttf") format("truetype");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{background:#0a0b0d;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:Montserrat,sans-serif;color:#fff}
+.stage{padding:28px}
+.phone{width:390px;height:844px;border-radius:28px;background:#101114;box-shadow:0 0 0 8px #22252c,0 0 0 10px #4a4e58,0 40px 80px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:700;color:#A6A9B0}
+.screen{flex:1;display:flex;flex-direction:column;padding:4px 20px 0;overflow:hidden}
+.top{display:flex;align-items:center;margin-bottom:18px}
+.wm{font-weight:700;font-size:16px}
+.wm .j{color:#fff}.wm .s{color:#39E75F}
+.dash{flex:1;text-align:center;font-weight:700;font-size:13px;letter-spacing:1.4px}
+.gear{width:40px;text-align:right;color:#A6A9B0;font-size:16px}
+.ring-wrap{display:flex;justify-content:center;margin:8px 0 22px}
+.ring{width:260px;height:260px;border-radius:50%;background:
+  conic-gradient(#39E75F 0 270deg,#2A2E38 270deg 360deg);
+  display:grid;place-items:center;position:relative}
+.ring::before{content:"";position:absolute;inset:16px;border-radius:50%;background:#101114}
+.ring-inner{position:relative;z-index:1;text-align:center}
+.ring-inner img{width:40px;height:40px;object-fit:contain;margin-bottom:8px}
+.count{font-weight:700;font-size:48px;letter-spacing:-.02em;line-height:1}
+.label{margin-top:8px;font-weight:700;font-size:12px;letter-spacing:1.2px;color:#A6A9B0}
+.progress{margin:0 4px 16px}
+.progress-row{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:700;font-size:11px;letter-spacing:1px;color:#A6A9B0}
+.progress-row span:last-child{color:#39E75F;font-size:12px;letter-spacing:0}
+.bar{height:8px;border-radius:99px;background:#2A2E38;overflow:hidden}
+.bar>i{display:block;height:100%;width:75%;background:#39E75F;border-radius:99px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 4px 20px}
+.card{background:#181A1F;border-radius:18px;padding:16px}
+.card .ico{font-size:18px;margin-bottom:10px}
+.card .ico.g{color:#39E75F}.card .ico.o{color:#FF8C33}
+.card .k{font-weight:700;font-size:10px;letter-spacing:1px;color:#A6A9B0;margin-bottom:10px}
+.card .v{font-weight:700;font-size:20px}
+.slogan{text-align:center;font-weight:700;font-size:14px;color:#A6A9B0;margin-bottom:12px}
+.nav{margin-top:auto;background:#181A1F;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 6px 18px;text-align:center;border-top:1px solid rgba(255,255,255,.04)}
+.nav .item{color:#A6A9B0;font-size:10px}
+.nav .item.active{color:#39E75F}
+.nav .item.active .pill{background:#101114;border-radius:16px;padding:6px 0 2px;margin:0 8px 2px}
+.nav .ico{font-size:18px;margin-bottom:4px;display:block}
+.badge{position:absolute;left:18px;bottom:100px;background:#39E75F;color:#101114;font-weight:700;font-size:11px;padding:4px 8px;border-radius:8px;letter-spacing:.04em}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:110px;height:4px;background:#A6A9B0;border-radius:4px;opacity:.5}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="status"><span>12:00</span><span>5G ■■■</span></div>
+    <div class="screen">
+      <div class="top">
+        <div class="wm"><span class="j">just</span><span class="s">steps</span></div>
+        <div class="dash">DASHBOARD</div>
+        <div class="gear">⚙</div>
+      </div>
+      <div class="ring-wrap">
+        <div class="ring">
+          <div class="ring-inner">
+            <img src="logo-mark.png" alt=""/>
+            <div class="count">7,524</div>
+            <div class="label">STEPS TODAY</div>
+          </div>
+        </div>
+      </div>
+      <div class="progress">
+        <div class="progress-row"><span>DAILY PROGRESS</span><span>75%</span></div>
+        <div class="bar"><i></i></div>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="ico g">◉</div><div class="k">DISTANCE</div><div class="v">5.4 km</div></div>
+        <div class="card"><div class="ico o">▲</div><div class="k">ENERGY</div><div class="v">413 kcal</div></div>
+      </div>
+      <div class="slogan">Rób kroki. Osiągaj więcej.</div>
+      <div class="nav">
+        <div class="item active"><div class="pill"><span class="ico">⌂</span>Start</div></div>
+        <div class="item"><span class="ico">▣</span>Statystyki</div>
+        <div class="item"><span class="ico">★</span>Wyzwania</div>
+        <div class="item"><span class="ico">☺</span>Profil</div>
+      </div>
+    </div>
+    <div class="badge">Jetpack Compose</div>
+    <div class="home"></div>
+  </div>
+</div>
+</body>
+</html>

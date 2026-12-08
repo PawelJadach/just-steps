@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Justeps — brand sheet</title>
+  <style>
+    @font-face {
+      font-family: Syne;
+      src: url("fonts/Syne-Variable.ttf") format("truetype");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: Manrope;
+      src: url("fonts/Manrope-Variable.ttf") format("truetype");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: block;
+    }
+    :root {
+      --bg: #F3F6F4;
+      --ink: #1A2420;
+      --muted: #5A6A62;
+      --primary: #1F6B56;
+      --accent: #C8F04D;
+      --panel: #FFFFFF;
+      --line: rgba(26, 36, 32, 0.12);
+    }
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Manrope, sans-serif;
+      font-weight: 500;
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+    h1, h2, .display { font-family: Syne, sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+    h1 { font-size: 28pt; margin: 0 0 0.2em; }
+    h2 { font-size: 13pt; margin: 1.4em 0 0.5em; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
+    p { margin: 0.35em 0; }
+    .muted { color: var(--muted); }
+    .sheet { padding: 4mm; }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      font-family: Syne, sans-serif;
+      font-weight: 800;
+      font-size: 48pt;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 0.42em;
+      line-height: 0.95;
+      margin: 0 0.06em;
+      font-weight: 800;
+    }
+    .tag { font-family: Syne, sans-serif; font-weight: 700; font-size: 16pt; margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .swatch {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+    .chip { height: 52px; }
+    .swatch .meta { padding: 8px 10px; font-size: 9.5pt; }
+    .swatch strong { display: block; font-family: Syne, sans-serif; font-size: 10.5pt; }
+    .type-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .type-card .big { font-family: Syne, sans-serif; font-weight: 800; font-size: 28pt; line-height: 1.1; }
+    .type-card .body { font-size: 11pt; margin-top: 8px; }
+    ul.rules { margin: 0.4em 0 0; padding-left: 1.1em; }
+    ul.rules li { margin: 0.25em 0; }
+    .accent-bar { width: 36px; height: 6px; background: var(--accent); border-radius: 2px; margin: 8px 0; }
+    footer { margin-top: 18px; font-size: 9pt; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="hero">
+      <div class="wordmark" aria-label="Justeps">
+        Ju<span class="stack"><span>st</span><span>st</span></span>eps
+      </div>
+      <div class="accent-bar" aria-hidden="true"></div>
+      <p class="tag">Today’s steps. Nothing else.</p>
+      <p class="muted">Dzisiejsze kroki. Nic więcej.</p>
+      <p style="margin-top:10px">
+        Justeps is a bare step counter for iPhone and Android — today’s count, kept on your phone.
+      </p>
+      <p class="muted">
+        Justeps to prosty licznik kroków na iPhone i Androida — dzisiejsza liczba, zapisana na telefonie.
+      </p>
+    </div>
+
+    <h2>Color</h2>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#F3F6F4;border-bottom:1px solid var(--line)"></div><div class="meta"><strong>bg</strong>#F3F6F4 · ground</div></div>
+      <div class="swatch"><div class="chip" style="background:#1A2420"></div><div class="meta"><strong>ink</strong>#1A2420 · text</div></div>
+      <div class="swatch"><div class="chip" style="background:#5A6A62"></div><div class="meta"><strong>muted</strong>#5A6A62 · secondary</div></div>
+      <div class="swatch"><div class="chip" style="background:#1F6B56"></div><div class="meta"><strong>primary</strong>#1F6B56 · forest / teal</div></div>
+      <div class="swatch"><div class="chip" style="background:#C8F04D"></div><div class="meta"><strong>accent</strong>#C8F04D · lime (spare)</div></div>
+      <div class="swatch"><div class="chip" style="background:#FFFFFF;border-bottom:1px solid var(--line)"></div><div class="meta"><strong>panel</strong>#FFFFFF · surfaces</div></div>
+    </div>
+
+    <h2>Typography</h2>
+    <div class="grid">
+      <div class="type-card">
+        <p class="muted" style="margin:0 0 6px;text-transform:uppercase;letter-spacing:0.06em;font-size:9pt">Display · Syne 700–800</p>
+        <div class="big">Justeps</div>
+        <p class="body" style="font-family:Syne,sans-serif;font-weight:700">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br/>abcdefghijklmnopqrstuvwxyz 0123456789</p>
+      </div>
+      <div class="type-card">
+        <p class="muted" style="margin:0 0 6px;text-transform:uppercase;letter-spacing:0.06em;font-size:9pt">Body · Manrope 400–600</p>
+        <div class="body" style="font-size:14pt;font-weight:600">Count today’s steps.</div>
+        <p class="body">The quick brown fox jumps over the lazy dog. Polish: Zażółć gęślą jaźń.</p>
+      </div>
+    </div>
+
+    <h2>Wordmark</h2>
+    <p>One word: <strong>Justeps</strong>. Double <strong>st</strong> stacked inside the mark (Ju + st/st + eps). Spoken / accessible name: Justeps. Prose may say “Just Steps.”</p>
+
+    <div class="grid">
+      <div>
+        <h2>Do</h2>
+        <ul class="rules">
+          <li>Stacked-st Justeps on cool off-white</li>
+          <li>Forest primary + lime accent sparingly</li>
+          <li>Syne headlines, Manrope body</li>
+          <li>Short EN/PL taglines</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Don’t</h2>
+        <ul class="rules">
+          <li>Purple / indigo gradients</li>
+          <li>Warm cream + terracotta + serif newspaper</li>
+          <li>Dark glow UI or emoji in brand</li>
+          <li>Alternate spellings (Just Steps as logo, etc.)</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer>Justeps brand sheet · OFL fonts Syne &amp; Manrope · daylight outdoors palette</footer>
+  </div>
+</body>
+</html>

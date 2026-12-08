@@ -1,0 +1,16 @@
+*.xcuserstate
+.DS_Store
+.swiftpm/
+.vercel/
+DerivedData/
+build/
+xcuserdata/
+.idea/
+*.iml
+local.properties
+.gradle/
+*.apk
+*.aab
+keystore.properties
+captures/
+.cxx/
