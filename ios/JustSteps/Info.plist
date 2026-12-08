@@ -26,6 +26,8 @@
 	<true/>
 	<key>NSMotionUsageDescription</key>
 	<string>juststeps używa ruchu urządzenia, żeby liczyć Twoje kroki.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Aplikacja odczytuje Twoje kroki z Zdrowia, aby uzupełnić historię. Dane zostają na telefonie.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
