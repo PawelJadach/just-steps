@@ -1,21 +1,22 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case start, stats, settings
+    case start, stats, calendar
 }
 
 struct HomeView: View {
     @EnvironmentObject private var steps: StepStore
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab: AppTab = .start
+    @State private var showSettings = false
 
     var body: some View {
         VStack(spacing: 0) {
             Group {
                 switch tab {
-                case .start: StartTab(onOpenSettings: { tab = .settings })
+                case .start: StartTab(onOpenSettings: { showSettings = true })
                 case .stats: StatsTab()
-                case .settings: SettingsTab()
+                case .calendar: CalendarTab()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -29,6 +30,20 @@ struct HomeView: View {
             if phase == .active {
                 steps.onForeground()
             }
+        }
+        .sheet(isPresented: $showSettings) {
+            NavigationStack {
+                SettingsTab()
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Zamknij") { showSettings = false }
+                                .font(JustepsFont.bold(15))
+                                .foregroundStyle(JustepsColor.energy)
+                        }
+                    }
+            }
+            .preferredColorScheme(.dark)
+            .environmentObject(steps)
         }
     }
 }
@@ -525,7 +540,7 @@ struct BottomNav: View {
         HStack {
             navItem(.start, "house.fill", "Start")
             navItem(.stats, "chart.bar.fill", "Statystyki")
-            navItem(.settings, "gearshape.fill", "Ustawienia")
+            navItem(.calendar, "calendar", "Kalendarz")
         }
         .padding(.horizontal, 6)
         .padding(.top, 10)
