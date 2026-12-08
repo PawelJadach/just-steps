@@ -33,6 +33,18 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
     private val _statusLabel = MutableStateFlow("Ładowanie…")
     val statusLabel: StateFlow<String> = _statusLabel.asStateFlow()
 
+    private val _dailyGoal = MutableStateFlow(StatsCalculations.DEFAULT_GOAL)
+    val dailyGoal: StateFlow<Int> = _dailyGoal.asStateFlow()
+
+    private val _history = MutableStateFlow<Map<LocalDate, DayRecord>>(emptyMap())
+    val history: StateFlow<Map<LocalDate, DayRecord>> = _history.asStateFlow()
+
+    private val _goalStreak = MutableStateFlow(0)
+    val goalStreak: StateFlow<Int> = _goalStreak.asStateFlow()
+
+    private val _weekStats = MutableStateFlow(StatsCalculations.weekStats(emptyMap(), LocalDate.now()))
+    val weekStats: StateFlow<WeekStats> = _weekStats.asStateFlow()
+
     /** Cumulative hardware counter at the start of today (or first reading). */
     private var baseline: Float? = null
     private val dayFmt = DateTimeFormatter.ISO_LOCAL_DATE
@@ -53,6 +65,14 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         _todaySteps.value = next
         persist(next)
         _statusLabel.value = applicationContext().getString(R.string.status_mock)
+    }
+
+    fun setDailyGoal(goal: Int) {
+        val snapped = StatsCalculations.snapGoal(goal)
+        _dailyGoal.value = snapped
+        prefs.edit().putInt(KEY_GOAL, snapped).apply()
+        // Refresh today's history entry with the new goal without rewriting older days.
+        persist(_todaySteps.value)
     }
 
     private fun startSensing() {
@@ -113,19 +133,44 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
     }
 
     private fun loadPersisted() {
+        val goal = StatsCalculations.snapGoal(
+            prefs.getInt(KEY_GOAL, StatsCalculations.DEFAULT_GOAL),
+        )
+        _dailyGoal.value = goal
+
+        val loaded = DayHistoryCodec.decode(prefs.getString(KEY_HISTORY, null)).toMutableMap()
         val savedDay = prefs.getString(KEY_DAY, null)
+        val today = LocalDate.now()
         if (savedDay == todayKey()) {
-            _todaySteps.value = prefs.getInt(KEY_COUNT, 0)
+            val count = prefs.getInt(KEY_COUNT, 0)
+            _todaySteps.value = count
+            loaded[today] = DayRecord(steps = count, goal = goal)
         } else {
             _todaySteps.value = 0
         }
+        _history.value = loaded
+        refreshDerived(loaded, today)
     }
 
     private fun persist(count: Int) {
+        val today = LocalDate.now()
+        val goal = _dailyGoal.value
+        val next = _history.value.toMutableMap()
+        next[today] = DayRecord(steps = count, goal = goal)
+        _history.value = next
+        refreshDerived(next, today)
+
         prefs.edit()
             .putInt(KEY_COUNT, count)
             .putString(KEY_DAY, todayKey())
+            .putInt(KEY_GOAL, goal)
+            .putString(KEY_HISTORY, DayHistoryCodec.encode(next))
             .apply()
+    }
+
+    private fun refreshDerived(history: Map<LocalDate, DayRecord>, today: LocalDate) {
+        _weekStats.value = StatsCalculations.weekStats(history, today)
+        _goalStreak.value = StatsCalculations.goalStreak(history, today)
     }
 
     private fun todayKey(): String = LocalDate.now().format(dayFmt)
@@ -145,5 +190,7 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         private const val KEY_COUNT = "last_count"
         private const val KEY_DAY = "last_day"
         private const val KEY_BASELINE = "step_baseline"
+        private const val KEY_GOAL = "daily_goal"
+        private const val KEY_HISTORY = "day_history"
     }
 }
