@@ -12,14 +12,16 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 class StepViewModel(application: Application) : AndroidViewModel(application), SensorEventListener {
-    private val prefs = StepPrefs.prefs(application)
+    private val repo = StepCounterRepository.create(application)
     private val sensorManager = application.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val stepCounter = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
@@ -44,33 +46,40 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
     private val _weekStats = MutableStateFlow(StatsCalculations.weekStats(emptyMap(), LocalDate.now()))
     val weekStats: StateFlow<WeekStats> = _weekStats.asStateFlow()
 
-    /** Cumulative hardware counter at the start of today (or first reading). */
-    private var baseline: Float? = null
-
     init {
-        loadPersisted()
+        publishFromRepo()
+        StepCounterWorker.schedule(application)
         startSensing()
+        sampleCounterOnce()
+    }
+
+    /** App open / foreground: one-shot delta read, then live listener while visible. */
+    fun onForeground() {
+        sampleCounterOnce()
+        startSensing()
+    }
+
+    fun onBackground() {
+        sensorManager.unregisterListener(this)
     }
 
     fun restartSensing() {
         sensorManager.unregisterListener(this)
         startSensing()
+        sampleCounterOnce()
     }
 
     fun addMockSteps(delta: Int) {
         if (!_isMock.value) return
         val next = (_todaySteps.value + delta).coerceAtLeast(0)
-        _todaySteps.value = next
-        persist(next)
+        repo.setMockTodaySteps(next)
+        publishFromRepo()
         _statusLabel.value = applicationContext().getString(R.string.status_mock)
     }
 
     fun setDailyGoal(goal: Int) {
-        val snapped = StatsCalculations.snapGoal(goal)
-        _dailyGoal.value = snapped
-        prefs.edit().putInt(StepPrefs.KEY_GOAL, snapped).apply()
-        // Refresh today's history entry with the new goal without rewriting older days.
-        persist(_todaySteps.value)
+        repo.setDailyGoal(goal)
+        publishFromRepo()
     }
 
     private fun startSensing() {
@@ -79,8 +88,8 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
             _isMock.value = true
             _statusLabel.value = app.getString(R.string.status_permission)
             if (_todaySteps.value == 0) {
-                _todaySteps.value = 7_524
-                persist(7_524)
+                repo.setMockTodaySteps(7_524)
+                publishFromRepo()
             }
             return
         }
@@ -88,8 +97,8 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
             _isMock.value = true
             _statusLabel.value = app.getString(R.string.status_mock)
             if (_todaySteps.value == 0) {
-                _todaySteps.value = 7_524
-                persist(7_524)
+                repo.setMockTodaySteps(7_524)
+                publishFromRepo()
             }
             return
         }
@@ -98,29 +107,19 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         sensorManager.registerListener(this, stepCounter, SensorManager.SENSOR_DELAY_NORMAL)
     }
 
+    private fun sampleCounterOnce() {
+        viewModelScope.launch {
+            val counter = withContext(Dispatchers.Default) {
+                StepCounterSampler.readCounterOrNull(getApplication())
+            } ?: return@launch
+            applyCounter(counter)
+        }
+    }
+
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type != Sensor.TYPE_STEP_COUNTER) return
         val total = event.values.firstOrNull() ?: return
-        viewModelScope.launch {
-            val day = StepPrefs.todayKey()
-            val savedDay = prefs.getString(StepPrefs.KEY_DAY, null)
-            val savedBaseline = prefs.getFloat(StepPrefs.KEY_BASELINE, -1f)
-
-            if (savedDay == day && savedBaseline >= 0f) {
-                baseline = savedBaseline
-            } else {
-                baseline = total
-                prefs.edit()
-                    .putString(StepPrefs.KEY_DAY, day)
-                    .putFloat(StepPrefs.KEY_BASELINE, total)
-                    .apply()
-            }
-
-            val base = baseline ?: total
-            val today = (total - base).toInt().coerceAtLeast(0)
-            _todaySteps.value = today
-            persist(today)
-        }
+        viewModelScope.launch { applyCounter(total) }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -130,40 +129,18 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
         super.onCleared()
     }
 
-    private fun loadPersisted() {
-        val goal = StatsCalculations.snapGoal(
-            prefs.getInt(StepPrefs.KEY_GOAL, StatsCalculations.DEFAULT_GOAL),
-        )
-        _dailyGoal.value = goal
-
-        val loaded = DayHistoryCodec.decode(prefs.getString(StepPrefs.KEY_HISTORY, null)).toMutableMap()
-        val savedDay = prefs.getString(StepPrefs.KEY_DAY, null)
-        val today = LocalDate.now()
-        if (savedDay == StepPrefs.todayKey()) {
-            val count = prefs.getInt(StepPrefs.KEY_COUNT, 0)
-            _todaySteps.value = count
-            loaded[today] = DayRecord(steps = count, goal = goal)
-        } else {
-            _todaySteps.value = 0
-        }
-        _history.value = loaded
-        refreshDerived(loaded, today)
+    private fun applyCounter(total: Float) {
+        repo.applyAndPersist(total)
+        publishFromRepo()
     }
 
-    private fun persist(count: Int) {
+    private fun publishFromRepo() {
+        val state = repo.loadState()
         val today = LocalDate.now()
-        val goal = _dailyGoal.value
-        val next = _history.value.toMutableMap()
-        next[today] = DayRecord(steps = count, goal = goal)
-        _history.value = next
-        refreshDerived(next, today)
-
-        prefs.edit()
-            .putInt(StepPrefs.KEY_COUNT, count)
-            .putString(StepPrefs.KEY_DAY, StepPrefs.todayKey())
-            .putInt(StepPrefs.KEY_GOAL, goal)
-            .putString(StepPrefs.KEY_HISTORY, DayHistoryCodec.encode(next))
-            .apply()
+        _dailyGoal.value = state.dailyGoal
+        _history.value = state.history
+        _todaySteps.value = state.history[today]?.steps ?: 0
+        refreshDerived(state.history, today)
         StepsWidgetProvider.refreshAll(getApplication())
     }
 

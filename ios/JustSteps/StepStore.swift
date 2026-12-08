@@ -6,6 +6,9 @@ import WidgetKit
 /// Tracks today's step count via CMPedometer when available; otherwise a local mock.
 /// Persists daily goal, last known count, and a per-day history (steps + goal) in UserDefaults,
 /// and mirrors today's count into the App Group for the home-screen widget.
+///
+/// On launch and every foreground, queries the last 7 local calendar days from the pedometer
+/// so days the app was not opened still get real totals (CMPedometer retains them).
 @MainActor
 final class StepStore: ObservableObject {
     static let minGoal = 1_000
@@ -26,6 +29,7 @@ final class StepStore: ObservableObject {
     private let goalKey = "juststeps.dailyGoal"
     private let historyKey = "juststeps.dayHistory"
     private var isLoading = false
+    private var didStartLiveUpdates = false
 
     private var dayFormatter: DateFormatter {
         let f = DateFormatter()
@@ -43,39 +47,25 @@ final class StepStore: ObservableObject {
 
     func start() {
         loadPersisted()
+        onForeground()
+    }
 
+    /// Call on every scene activation so history stays filled when the app returns.
+    func onForeground() {
         guard CMPedometer.isStepCountingAvailable() else {
-            isMock = true
-            statusLabel = "Brak pedometru — tryb demo/mock"
-            if todaySteps == 0 {
-                todaySteps = 7_524
-                persist(todaySteps)
-            }
+            startMockIfNeeded()
             return
         }
-
         isMock = false
         statusLabel = "Pedometr (Core Motion)"
-        let startOfDay = Calendar.current.startOfDay(for: Date())
-        pedometer.startUpdates(from: startOfDay) { [weak self] data, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let error {
-                    self.statusLabel = "Błąd pedometru: \(error.localizedDescription)"
-                    self.isMock = true
-                    return
-                }
-                let count = data?.numberOfSteps.intValue ?? 0
-                self.todaySteps = count
-                self.persist(count)
-            }
-        }
+        refreshLastSevenDaysFromPedometer()
+        startLiveUpdatesIfNeeded()
     }
 
     func addMockSteps(_ delta: Int) {
         guard isMock else { return }
         todaySteps = max(0, todaySteps + delta)
-        persist(todaySteps)
+        persistToday(todaySteps)
         statusLabel = "Tryb demo/mock — zapis lokalny"
     }
 
@@ -85,7 +75,13 @@ final class StepStore: ObservableObject {
         dailyGoal = clamped
         defaults.set(clamped, forKey: goalKey)
         if !isLoading {
-            writeTodayIntoHistory()
+            history = StepHistory.settingGoal(
+                history,
+                dayKey: todayKey,
+                goal: clamped,
+                steps: todaySteps
+            )
+            saveHistory()
             mirrorToAppGroup(todaySteps)
         }
     }
@@ -101,6 +97,63 @@ final class StepStore: ObservableObject {
     static func clampGoal(_ value: Int) -> Int {
         let stepped = Int((Double(value) / Double(goalStep)).rounded()) * goalStep
         return min(maxGoal, max(minGoal, stepped))
+    }
+
+    // MARK: - Pedometer
+
+    private func startMockIfNeeded() {
+        isMock = true
+        statusLabel = "Brak pedometru — tryb demo/mock"
+        if todaySteps == 0 {
+            todaySteps = 7_524
+            persistToday(todaySteps)
+        }
+    }
+
+    private func startLiveUpdatesIfNeeded() {
+        guard !didStartLiveUpdates else { return }
+        didStartLiveUpdates = true
+        let startOfDay = Calendar.current.startOfDay(for: Date())
+        pedometer.startUpdates(from: startOfDay) { [weak self] data, error in
+            Task { @MainActor in
+                guard let self else { return }
+                if let error {
+                    self.statusLabel = "Błąd pedometru: \(error.localizedDescription)"
+                    self.isMock = true
+                    return
+                }
+                let count = data?.numberOfSteps.intValue ?? 0
+                self.todaySteps = count
+                self.persistToday(count)
+            }
+        }
+    }
+
+    private func refreshLastSevenDaysFromPedometer() {
+        let windows = StepHistory.dayWindows(dayCount: 7, dayKey: dayKey(for:))
+        for (index, window) in windows.enumerated() {
+            let isToday = index == 0
+            pedometer.queryPedometerData(from: window.from, to: window.to) { [weak self] data, error in
+                Task { @MainActor in
+                    guard let self else { return }
+                    if error != nil { return }
+                    let count = data?.numberOfSteps.intValue ?? 0
+                    self.history = StepHistory.upserting(
+                        self.history,
+                        dayKey: window.key,
+                        steps: count,
+                        fallbackGoal: self.dailyGoal
+                    )
+                    self.saveHistory()
+                    if isToday {
+                        self.todaySteps = count
+                        self.defaults.set(count, forKey: self.countKey)
+                        self.defaults.set(self.todayKey, forKey: self.dayKey)
+                        self.mirrorToAppGroup(count)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Persistence
@@ -126,19 +179,23 @@ final class StepStore: ObservableObject {
         } else {
             todaySteps = 0
         }
-        persist(todaySteps)
+        persistToday(todaySteps)
     }
 
-    private func persist(_ count: Int) {
+    private func persistToday(_ count: Int) {
         defaults.set(count, forKey: countKey)
         defaults.set(todayKey, forKey: dayKey)
-        writeTodayIntoHistory(steps: count)
+        history = StepHistory.upserting(
+            history,
+            dayKey: todayKey,
+            steps: count,
+            fallbackGoal: dailyGoal
+        )
+        saveHistory()
         mirrorToAppGroup(count)
     }
 
-    private func writeTodayIntoHistory(steps: Int? = nil) {
-        let count = steps ?? todaySteps
-        history[todayKey] = DayRecord(steps: count, goal: dailyGoal)
+    private func saveHistory() {
         if let data = try? JSONEncoder().encode(history) {
             defaults.set(data, forKey: historyKey)
         }

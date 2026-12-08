@@ -6,6 +6,7 @@ enum AppTab: Hashable {
 
 struct HomeView: View {
     @EnvironmentObject private var steps: StepStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab: AppTab = .start
 
     var body: some View {
@@ -24,6 +25,11 @@ struct HomeView: View {
         .background(JustepsColor.bg.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .onAppear { steps.start() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                steps.onForeground()
+            }
+        }
     }
 }
 
