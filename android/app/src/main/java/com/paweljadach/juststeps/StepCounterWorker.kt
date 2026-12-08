@@ -12,7 +12,10 @@ import java.util.concurrent.TimeUnit
 /**
  * Battery-friendly periodic sample of [android.hardware.Sensor.TYPE_STEP_COUNTER].
  * Minimum interval is 15 minutes; no foreground service and no wake locks.
- * WorkManager reschedules after reboot by default.
+ * WorkManager reschedules after reboot by default. The system may delay runs under Doze.
+ *
+ * After writing history, always refreshes the home-screen widget via
+ * [StepsWidgetProvider.refreshAll].
  */
 class StepCounterWorker(
     appContext: Context,
@@ -20,24 +23,26 @@ class StepCounterWorker(
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val repo = StepCounterRepository.create(applicationContext)
-        val counter = StepCounterSampler.readCounterOrNull(applicationContext)
-        if (counter != null) {
-            repo.applyAndPersist(counter)
-        }
-        // Cheap Health Connect refresh of the last 14 days when read access was already granted.
-        runCatching {
-            val reader = HealthConnectStepsReader(applicationContext)
-            val importer = HealthConnectImporter(
-                provider = reader,
-                repo = repo,
-                hasReadPermission = { reader.hasReadStepsPermission() },
-                hasHistoryPermission = { reader.hasHistoryPermission() },
-                historyFeatureAvailable = { reader.capability().historyReadAvailable },
-                availability = { reader.capability().availability },
-            )
-            importer.silentRefreshRecent()
-        }
-        StepsWidgetProvider.refreshAll(applicationContext)
+        StepSampleRefreshPipeline.run(
+            readCounter = { StepCounterSampler.readCounterOrNull(applicationContext) },
+            persistCounter = { counter -> repo.applyAndPersist(counter) },
+            afterPersist = {
+                // Cheap Health Connect refresh of the last 14 days when read access was already granted.
+                runCatching {
+                    val reader = HealthConnectStepsReader(applicationContext)
+                    val importer = HealthConnectImporter(
+                        provider = reader,
+                        repo = repo,
+                        hasReadPermission = { reader.hasReadStepsPermission() },
+                        hasHistoryPermission = { reader.hasHistoryPermission() },
+                        historyFeatureAvailable = { reader.capability().historyReadAvailable },
+                        availability = { reader.capability().availability },
+                    )
+                    importer.silentRefreshRecent()
+                }
+            },
+            refreshWidget = { StepsWidgetProvider.refreshAll(applicationContext) },
+        )
         return Result.success()
     }
 
