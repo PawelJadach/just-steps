@@ -31,6 +31,7 @@
 		B1000000000000000000000B /* CalendarStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000B /* CalendarStats.swift */; };
 		B1000000000000000000000C /* CalendarTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000C /* CalendarTab.swift */; };
 		B10000000000000000000073 /* CalendarStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000073 /* CalendarStatsTests.swift */; };
+		W20000000000000000000093 /* CoreMotion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000093 /* CoreMotion.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +74,7 @@
 		F1000000000000000000000B /* CalendarStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStats.swift; sourceTree = "<group>"; };
 		F1000000000000000000000C /* CalendarTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTab.swift; sourceTree = "<group>"; };
 		F10000000000000000000073 /* CalendarStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStatsTests.swift; sourceTree = "<group>"; };
+		W2F000000000000000000093 /* CoreMotion.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMotion.framework; path = System/Library/Frameworks/CoreMotion.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -120,6 +122,7 @@
 			files = (
 				W20000000000000000000091 /* WidgetKit.framework in Frameworks */,
 				W20000000000000000000092 /* SwiftUI.framework in Frameworks */,
+				W20000000000000000000093 /* CoreMotion.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,6 +206,7 @@
 		W2G000000000000000000005 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				W2F000000000000000000093 /* CoreMotion.framework */,
 				W2F000000000000000000091 /* WidgetKit.framework */,
 				W2F000000000000000000092 /* SwiftUI.framework */,
 			);
