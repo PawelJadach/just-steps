@@ -28,6 +28,9 @@
 		W20000000000000000000090 /* JustStepsWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000030 /* JustStepsWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		W20000000000000000000091 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000091 /* WidgetKit.framework */; };
 		W20000000000000000000092 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W2F000000000000000000092 /* SwiftUI.framework */; };
+		B1000000000000000000000B /* CalendarStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000B /* CalendarStats.swift */; };
+		B1000000000000000000000C /* CalendarTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000C /* CalendarTab.swift */; };
+		B10000000000000000000073 /* CalendarStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000073 /* CalendarStatsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,6 +70,9 @@
 		W2F000000000000000000030 /* JustStepsWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = JustStepsWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		W2F000000000000000000091 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		W2F000000000000000000092 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		F1000000000000000000000B /* CalendarStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStats.swift; sourceTree = "<group>"; };
+		F1000000000000000000000C /* CalendarTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTab.swift; sourceTree = "<group>"; };
+		F10000000000000000000073 /* CalendarStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStatsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -139,6 +145,8 @@
 				F10000000000000000000003 /* StepStore.swift */,
 				F10000000000000000000008 /* StepSharedStore.swift */,
 				F10000000000000000000006 /* StepStats.swift */,
+				F1000000000000000000000B /* CalendarStats.swift */,
+				F1000000000000000000000C /* CalendarTab.swift */,
 				F10000000000000000000009 /* StepHistory.swift */,
 				F10000000000000000000007 /* JustSteps.entitlements */,
 				F10000000000000000000004 /* JustepsMark.swift */,
@@ -164,6 +172,7 @@
 			children = (
 				F10000000000000000000070 /* StepStatsTests.swift */,
 				F10000000000000000000072 /* StepHistoryTests.swift */,
+				F10000000000000000000073 /* CalendarStatsTests.swift */,
 			);
 			path = JustStepsTests;
 			sourceTree = "<group>";
@@ -339,6 +348,8 @@
 				B10000000000000000000003 /* StepStore.swift in Sources */,
 				B10000000000000000000008 /* StepSharedStore.swift in Sources */,
 				B10000000000000000000006 /* StepStats.swift in Sources */,
+				B1000000000000000000000B /* CalendarStats.swift in Sources */,
+				B1000000000000000000000C /* CalendarTab.swift in Sources */,
 				B10000000000000000000009 /* StepHistory.swift in Sources */,
 				B10000000000000000000004 /* JustepsMark.swift in Sources */,
 				B10000000000000000000005 /* Theme.swift in Sources */,
@@ -351,6 +362,7 @@
 			files = (
 				B10000000000000000000070 /* StepStatsTests.swift in Sources */,
 				B10000000000000000000072 /* StepHistoryTests.swift in Sources */,
+				B10000000000000000000073 /* CalendarStatsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
