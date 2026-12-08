@@ -27,24 +27,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,7 +61,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.text.NumberFormat
+import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.max
 import kotlin.math.min
 
 class MainActivity : ComponentActivity() {
@@ -98,7 +100,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class AppTab { Start, Stats, Challenges, Profile }
+private enum class AppTab { Start, Stats, Settings }
 
 @Composable
 private fun JuststepsApp(model: StepViewModel) {
@@ -133,15 +135,8 @@ private fun JuststepsApp(model: StepViewModel) {
                 NavigationBarItem(
                     selected = tab == 2,
                     onClick = { tab = 2 },
-                    icon = { Icon(Icons.Filled.EmojiEvents, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_challenges), fontFamily = MontserratFamily) },
-                    colors = colors,
-                )
-                NavigationBarItem(
-                    selected = tab == 3,
-                    onClick = { tab = 3 },
-                    icon = { Icon(Icons.Filled.Person, contentDescription = null) },
-                    label = { Text(stringResource(R.string.nav_profile), fontFamily = MontserratFamily) },
+                    icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                    label = { Text(stringResource(R.string.nav_settings), fontFamily = MontserratFamily) },
                     colors = colors,
                 )
             }
@@ -150,9 +145,8 @@ private fun JuststepsApp(model: StepViewModel) {
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             when (tabs[tab]) {
                 AppTab.Start -> StartScreen(model)
-                AppTab.Stats -> StatsStub()
-                AppTab.Challenges -> ChallengesStub()
-                AppTab.Profile -> ProfileStub()
+                AppTab.Stats -> StatsScreen(model)
+                AppTab.Settings -> SettingsScreen(model)
             }
         }
     }
@@ -162,11 +156,12 @@ private fun JuststepsApp(model: StepViewModel) {
 private fun StartScreen(model: StepViewModel) {
     val steps by model.todaySteps.collectAsState()
     val isMock by model.isMock.collectAsState()
-    val goal = 10_000
-    val progress = (steps.toFloat() / goal).coerceIn(0f, 1f)
+    val goal by model.dailyGoal.collectAsState()
+    val goalStreak by model.goalStreak.collectAsState()
+    val progress = if (goal > 0) (steps.toFloat() / goal).coerceIn(0f, 1f) else 0f
     val distanceKm = steps * 0.00072
     val kcal = (steps * 0.055).toInt()
-    val formatted = NumberFormat.getIntegerInstance(Locale.US).format(steps)
+    val formatted = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pl-PL")).format(steps)
 
     Column(
         modifier = Modifier
@@ -190,9 +185,7 @@ private fun StartScreen(model: StepViewModel) {
                 color = JustepsColor.ink,
             )
             Spacer(modifier = Modifier.weight(1f))
-            IconButton(onClick = { }, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Filled.Settings, contentDescription = null, tint = JustepsColor.muted)
-            }
+            Box(modifier = Modifier.size(40.dp))
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -273,6 +266,25 @@ private fun StartScreen(model: StepViewModel) {
                         .background(JustepsColor.energy, RoundedCornerShape(50)),
                 )
             }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.LocalFireDepartment,
+                    contentDescription = null,
+                    tint = JustepsColor.energy,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.goal_streak_days, goalStreak),
+                    fontFamily = MontserratFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = JustepsColor.ink,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -301,16 +313,8 @@ private fun StartScreen(model: StepViewModel) {
             )
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = stringResource(R.string.slogan),
-            fontFamily = MontserratFamily,
-            fontWeight = FontWeight.Bold,
-            color = JustepsColor.muted,
-            fontSize = 14.sp,
-        )
         if (isMock) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             Button(
                 onClick = { model.addMockSteps(100) },
                 colors = ButtonDefaults.buttonColors(
@@ -362,115 +366,236 @@ private fun StatCard(
 }
 
 @Composable
-private fun StatsStub() {
-    StubScaffold(
-        title = stringResource(R.string.nav_stats),
-        detail = stringResource(R.string.stub_stats),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(140.dp)
-                .background(JustepsColor.panel, RoundedCornerShape(18.dp))
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            listOf(0.45f, 0.7f, 0.55f, 0.9f, 0.6f, 0.8f, 0.75f).forEach { h ->
-                Box(
-                    modifier = Modifier
-                        .width(18.dp)
-                        .fillMaxHeight(h)
-                        .background(JustepsColor.energy.copy(alpha = 0.35f + h * 0.65f), RoundedCornerShape(6.dp)),
-                )
-            }
-        }
-    }
-}
+private fun StatsScreen(model: StepViewModel) {
+    val stats by model.weekStats.collectAsState()
+    val pl = Locale.forLanguageTag("pl-PL")
+    val number = NumberFormat.getIntegerInstance(pl)
+    val days = StatsCalculations.lastSevenDays(java.time.LocalDate.now())
+    val maxBar = max(1, stats.sevenDaySteps.maxOrNull() ?: 1)
 
-@Composable
-private fun ChallengesStub() {
-    StubScaffold(
-        title = stringResource(R.string.nav_challenges),
-        detail = stringResource(R.string.stub_challenges),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ChallengeRow("10 000 kroków", "Cel dzienny", 0.75f)
-            ChallengeRow("50 km w tygodniu", "Cel tygodniowy", 0.4f)
-        }
-    }
-}
-
-@Composable
-private fun ChallengeRow(title: String, subtitle: String, progress: Float) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .background(JustepsColor.panel, RoundedCornerShape(16.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(title, fontFamily = MontserratFamily, fontWeight = FontWeight.Bold, color = JustepsColor.ink, fontSize = 15.sp)
-        Text(subtitle, fontFamily = MontserratFamily, color = JustepsColor.muted, fontSize = 12.sp)
-        Box(
+        Text(
+            text = stringResource(R.string.nav_stats),
+            fontFamily = MontserratFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            color = JustepsColor.ink,
+        )
+
+        if (!stats.hasHistory) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(JustepsColor.panel, RoundedCornerShape(18.dp))
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.stats_empty_title),
+                    fontFamily = MontserratFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = JustepsColor.ink,
+                )
+                Text(
+                    text = stringResource(R.string.stats_empty_body),
+                    fontFamily = MontserratFamily,
+                    fontSize = 14.sp,
+                    color = JustepsColor.muted,
+                )
+            }
+            return
+        }
+
+        MetricBlock(
+            label = stringResource(R.string.stats_today),
+            value = number.format(stats.todaySteps),
+        )
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
-                .background(JustepsColor.ringTrack, RoundedCornerShape(50)),
+                .background(JustepsColor.panel, RoundedCornerShape(18.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
+            Text(
+                text = stringResource(R.string.stats_week_chart),
+                fontFamily = MontserratFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                letterSpacing = 1.sp,
+                color = JustepsColor.muted,
+            )
+            Row(
                 modifier = Modifier
-                    .fillMaxWidth(progress)
-                    .fillMaxHeight()
-                    .background(JustepsColor.energy, RoundedCornerShape(50)),
+                    .fillMaxWidth()
+                    .height(156.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                stats.sevenDaySteps.forEachIndexed { index, value ->
+                    val fraction = if (value == 0) 0.04f else (value.toFloat() / maxBar).coerceIn(0.08f, 1f)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxHeight(),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(18.dp)
+                                .weight(1f),
+                            contentAlignment = Alignment.BottomCenter,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .fillMaxHeight(fraction)
+                                    .background(
+                                        if (value == 0) JustepsColor.ringTrack else JustepsColor.energy,
+                                        RoundedCornerShape(6.dp),
+                                    ),
+                            )
+                        }
+                        Text(
+                            text = days[index].dayOfWeek.getDisplayName(TextStyle.NARROW, pl),
+                            fontFamily = MontserratFamily,
+                            fontSize = 11.sp,
+                            color = JustepsColor.muted,
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            MetricBlock(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.stats_average),
+                value = number.format(stats.averagePerDay),
+            )
+            MetricBlock(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.stats_best),
+                value = number.format(stats.bestDaySteps),
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            MetricBlock(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.stats_week_total),
+                value = number.format(stats.weekTotal),
+            )
+            MetricBlock(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.stats_activity_streak),
+                value = stringResource(R.string.stats_streak_value, stats.activityStreak),
             )
         }
     }
 }
 
 @Composable
-private fun ProfileStub() {
-    StubScaffold(
-        title = stringResource(R.string.nav_profile),
-        detail = stringResource(R.string.stub_profile),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(JustepsColor.panel, RoundedCornerShape(16.dp))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            ProfileRow("Cel dzienny", "10 000")
-            ProfileRow("Jednostki", "km / kcal")
-            ProfileRow("Powiadomienia", "Wkrótce")
-        }
-    }
-}
-
-@Composable
-private fun ProfileRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        Text(label, fontFamily = MontserratFamily, color = JustepsColor.muted, fontSize = 14.sp)
-        Spacer(modifier = Modifier.weight(1f))
-        Text(value, fontFamily = MontserratFamily, fontWeight = FontWeight.Bold, color = JustepsColor.ink, fontSize = 14.sp)
-    }
-}
-
-@Composable
-private fun StubScaffold(
-    title: String,
-    detail: String,
-    content: @Composable () -> Unit,
+private fun MetricBlock(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
 ) {
+    Column(
+        modifier = modifier
+            .background(JustepsColor.panel, RoundedCornerShape(18.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = label,
+            fontFamily = MontserratFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 10.sp,
+            letterSpacing = 1.sp,
+            color = JustepsColor.muted,
+        )
+        Text(
+            text = value,
+            fontFamily = MontserratFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            color = JustepsColor.ink,
+        )
+    }
+}
+
+@Composable
+private fun SettingsScreen(model: StepViewModel) {
+    val goal by model.dailyGoal.collectAsState()
+    var sliderValue by remember(goal) { mutableFloatStateOf(goal.toFloat()) }
+    val number = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pl-PL"))
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(title, fontFamily = MontserratFamily, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = JustepsColor.ink)
-        Text(detail, fontFamily = MontserratFamily, color = JustepsColor.muted, fontSize = 14.sp)
-        content()
+        Text(
+            text = stringResource(R.string.nav_settings),
+            fontFamily = MontserratFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            color = JustepsColor.ink,
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(JustepsColor.panel, RoundedCornerShape(18.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_daily_goal),
+                fontFamily = MontserratFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = JustepsColor.muted,
+            )
+            Text(
+                text = number.format(sliderValue.toInt()),
+                fontFamily = MontserratFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                color = JustepsColor.energy,
+            )
+            Slider(
+                value = sliderValue,
+                onValueChange = { sliderValue = StatsCalculations.snapGoal(it.toInt()).toFloat() },
+                onValueChangeFinished = { model.setDailyGoal(sliderValue.toInt()) },
+                valueRange = StatsCalculations.MIN_GOAL.toFloat()..StatsCalculations.MAX_GOAL.toFloat(),
+                steps = ((StatsCalculations.MAX_GOAL - StatsCalculations.MIN_GOAL) / StatsCalculations.GOAL_STEP) - 1,
+                colors = SliderDefaults.colors(
+                    thumbColor = JustepsColor.energy,
+                    activeTrackColor = JustepsColor.energy,
+                    inactiveTrackColor = JustepsColor.ringTrack,
+                ),
+            )
+            Text(
+                text = stringResource(R.string.settings_goal_hint),
+                fontFamily = MontserratFamily,
+                fontSize = 12.sp,
+                color = JustepsColor.muted,
+            )
+        }
     }
 }
