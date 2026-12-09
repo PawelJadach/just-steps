@@ -36,6 +36,9 @@
 		B1000000000000000000000E /* HealthKitStepsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000E /* HealthKitStepsProvider.swift */; };
 		B10000000000000000000074 /* HealthStepsImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000074 /* HealthStepsImportTests.swift */; };
 		B10000000000000000000080 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F10000000000000000000080 /* HealthKit.framework */; };
+		B10000000000000000000090 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000090 /* Localizable.xcstrings */; };
+		B10000000000000000000091 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000091 /* InfoPlist.xcstrings */; };
+		W20000000000000000000094 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000090 /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -83,6 +86,8 @@
 		F1000000000000000000000E /* HealthKitStepsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitStepsProvider.swift; sourceTree = "<group>"; };
 		F10000000000000000000074 /* HealthStepsImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStepsImportTests.swift; sourceTree = "<group>"; };
 		F10000000000000000000080 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
+		F10000000000000000000090 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		F10000000000000000000091 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -168,6 +173,8 @@
 				G10000000000000000000004 /* Fonts */,
 				F1000000000000000000000A /* Assets.xcassets */,
 				F10000000000000000000011 /* Info.plist */,
+				F10000000000000000000090 /* Localizable.xcstrings */,
+				F10000000000000000000091 /* InfoPlist.xcstrings */,
 				F1000000000000000000004A /* PrivacyInfo.xcprivacy */,
 			);
 			path = JustSteps;
@@ -342,6 +349,8 @@
 				B1000000000000000000000A /* Assets.xcassets in Resources */,
 				B1000000000000000000004A /* PrivacyInfo.xcprivacy in Resources */,
 				B10000000000000000000060 /* Montserrat-Variable.ttf in Resources */,
+				B10000000000000000000090 /* Localizable.xcstrings in Resources */,
+				B10000000000000000000091 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -358,6 +367,7 @@
 			files = (
 				W2000000000000000000000A /* Assets.xcassets in Resources */,
 				W20000000000000000000060 /* Montserrat-Variable.ttf in Resources */,
+				W20000000000000000000094 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
