@@ -20,8 +20,13 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>pl</string>
+		<string>en</string>
+	</array>
 	<key>NSMotionUsageDescription</key>
-	<string>juststeps używa ruchu urządzenia, żeby pokazać Twoje kroki w widżecie.</string>
+	<string>juststeps używa ruchu urządzenia, żeby widżet na ekranie głównym mógł pokazać dzisiejszą liczbę kroków bez otwierania aplikacji.</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

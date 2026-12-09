@@ -1,0 +1,28 @@
+{
+  "sourceLanguage" : "pl",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "juststeps" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "juststeps" } }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "juststeps uses device motion so the Home Screen widget can show today’s step count without opening the app."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "juststeps używa ruchu urządzenia, żeby widżet na ekranie głównym mógł pokazać dzisiejszą liczbę kroków bez otwierania aplikacji."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

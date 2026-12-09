@@ -24,10 +24,15 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>pl</string>
+		<string>en</string>
+	</array>
 	<key>NSMotionUsageDescription</key>
-	<string>juststeps używa ruchu urządzenia, żeby liczyć Twoje kroki.</string>
+	<string>juststeps używa czujników ruchu iPhone’a (Core Motion / pedometr), żeby liczyć dzisiejsze kroki i pokazać postęp dzienny.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Aplikacja odczytuje Twoje kroki z Zdrowia, aby uzupełnić historię. Dane zostają na telefonie.</string>
+	<string>juststeps odczytuje Twoją liczbę kroków z aplikacji Zdrowie (tylko odczyt), aby uzupełnić historię z poprzednich dni. Dane zostają na tym iPhonie i nie są wysyłane na nasze serwery.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
