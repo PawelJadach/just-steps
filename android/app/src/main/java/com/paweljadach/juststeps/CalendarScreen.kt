@@ -56,8 +56,8 @@ fun CalendarScreen(model: StepViewModel) {
     var weekAnchor by remember { mutableStateOf(LocalDate.now()) }
     var monthAnchor by remember { mutableStateOf(YearMonth.now()) }
     var selectedDay by remember { mutableStateOf<CalendarDaySummary?>(null) }
-    val pl = Locale.forLanguageTag("pl-PL")
-    val number = NumberFormat.getIntegerInstance(pl)
+    val locale = Locale.getDefault()
+    val number = NumberFormat.getIntegerInstance(locale)
 
     Column(
         modifier = Modifier
@@ -85,7 +85,7 @@ fun CalendarScreen(model: StepViewModel) {
                     CalendarCalculations.weekView(weekAnchor, history)
                 }
                 PeriodHeader(
-                    title = weekRangeLabel(week.weekStart, pl),
+                    title = weekRangeLabel(week.weekStart, locale),
                     onPrev = { weekAnchor = weekAnchor.minusWeeks(1) },
                     onNext = { weekAnchor = weekAnchor.plusWeeks(1) },
                 )
@@ -100,7 +100,7 @@ fun CalendarScreen(model: StepViewModel) {
                     CalendarCalculations.monthView(monthAnchor, history)
                 }
                 PeriodHeader(
-                    title = CalendarCalculations.polishMonthTitle(monthAnchor, pl),
+                    title = CalendarCalculations.polishMonthTitle(monthAnchor, locale),
                     onPrev = { monthAnchor = monthAnchor.minusMonths(1) },
                     onNext = { monthAnchor = monthAnchor.plusMonths(1) },
                 )
@@ -230,7 +230,7 @@ private fun WeekList(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = day.date.format(
-                            DateTimeFormatter.ofPattern("EEE d MMM", Locale.forLanguageTag("pl-PL")),
+                            DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()),
                         ),
                         fontFamily = MontserratFamily,
                         fontWeight = FontWeight.Bold,
@@ -283,7 +283,7 @@ private fun MonthGrid(
         Row(modifier = Modifier.fillMaxWidth()) {
             weekdays.forEach { dow ->
                 Text(
-                    text = CalendarCalculations.polishWeekdayNarrow(dow),
+                    text = CalendarCalculations.polishWeekdayNarrow(dow, Locale.getDefault()),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     fontFamily = MontserratFamily,
@@ -379,7 +379,7 @@ private fun DayDetailCard(day: CalendarDaySummary, number: NumberFormat) {
     ) {
         Text(
             text = day.date.format(
-                DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.forLanguageTag("pl-PL")),
+                DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.getDefault()),
             ),
             fontFamily = MontserratFamily,
             fontWeight = FontWeight.Bold,

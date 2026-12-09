@@ -11,6 +11,8 @@ local.properties
 .gradle/
 *.apk
 *.aab
+*.jks
+*.keystore
 keystore.properties
 captures/
 .cxx/

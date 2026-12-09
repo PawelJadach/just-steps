@@ -1,0 +1,18 @@
+juststeps is a simple step counter for Android.
+
+Today
+See today’s steps on a clear goal ring and a daily progress bar. Distance is estimated from your steps. A goal streak shows how many days in a row you hit your target.
+
+Calendar
+Browse week or month history on your phone. Tap a day for steps and the goal that day.
+
+Goal
+Set a daily goal from 1,000 to 100,000 steps. It stays on the device.
+
+Health Connect
+Optionally import step history from Health Connect (read-only). Today’s live count still comes from the phone’s step sensor when available. juststeps does not write to Health Connect and does not send your steps to a server.
+
+Widget
+Add the home-screen widget for today’s step count.
+
+English and Polish follow the system language. No account. Your steps and settings stay on the phone.

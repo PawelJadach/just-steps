@@ -1,0 +1,18 @@
+juststeps to prosty licznik kroków na Androida.
+
+Dziś
+Zobacz dzisiejsze kroki na czytelnym pierścieniu celu i pasku postępu. Dystans jest szacowany z kroków. Seria celu pokazuje, ile dni z rzędu udało Ci się dojść do celu.
+
+Kalendarz
+Przeglądaj historię tygodnia lub miesiąca na telefonie. Stuknij dzień, żeby zobaczyć kroki i cel z tego dnia.
+
+Cel
+Ustaw cel dzienny od 1 000 do 100 000 kroków. Zostaje na urządzeniu.
+
+Health Connect
+Opcjonalnie zaimportuj historię kroków z Health Connect (tylko odczyt). Dzisiejszy wynik na żywo nadal pochodzi z sensora kroków telefonu, gdy jest dostępny. juststeps nie zapisuje danych do Health Connect i nie wysyła kroków na serwer.
+
+Widget
+Dodaj widżet na ekranie głównym z dzisiejszą liczbą kroków.
+
+Angielski i polski według języka systemu. Bez konta. Kroki i ustawienia zostają w telefonie.

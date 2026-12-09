@@ -1,0 +1,1 @@
+Simple step counter with a goal ring. Local history. No account.
