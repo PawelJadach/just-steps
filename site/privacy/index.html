@@ -4,24 +4,41 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101114" />
-    <meta name="description" content="Privacy policy stub for juststeps." />
+    <meta name="description" content="Privacy policy for juststeps: step data stays on your device. HealthKit and Health Connect are read-only. No account, no server, no sale of data." />
+    <meta name="robots" content="index, follow" />
     <title>Privacy policy — juststeps</title>
+    <link rel="canonical" href="https://just-steps-marketing.vercel.app/privacy/" />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="en" href="/privacy/" />
-    <link rel="alternate" hreflang="pl" href="/pl/privacy/" />
+    <link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/privacy/" />
+    <link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="juststeps" />
+    <meta property="og:title" content="Privacy policy — juststeps" />
+    <meta property="og:description" content="Privacy policy for juststeps: step data stays on your device. HealthKit and Health Connect are read-only. No account, no server, no sale of data." />
+    <meta property="og:url" content="https://just-steps-marketing.vercel.app/privacy/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="pl_PL" />
+    <meta property="og:image" content="https://just-steps-marketing.vercel.app/logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Privacy policy — juststeps" />
+    <meta name="twitter:description" content="Privacy policy for juststeps: step data stays on your device. HealthKit and Health Connect are read-only. No account, no server, no sale of data." />
+    <meta name="twitter:image" content="https://just-steps-marketing.vercel.app/logo.png" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="wrap top-bar">
-                <a class="brand" href="/">
+        <a class="brand" href="/">
           <img class="brand-mark" src="/logo-mark.png" alt="" width="64" height="64" />
           <span class="wordmark"><span class="just">just</span><span class="steps">steps</span></span>
         </a>
         <nav class="nav" aria-label="Pages">
           <a href="/privacy/" aria-current="page">Privacy</a>
           <a href="/terms/">Terms</a>
+          <a href="/support/">Support</a>
+          <a href="/contact/">Contact</a>
         </nav>
         <nav class="lang" aria-label="Language">
           <a href="/privacy/" hreflang="en" lang="en" aria-current="page">EN</a>
@@ -30,17 +47,124 @@
       </div>
     </header>
     <main id="main" class="doc wrap">
+      <p class="kicker">Publication</p>
       <h1>Privacy policy</h1>
-      <p class="updated">Stub — updated 26 November 2026.</p>
+      <p class="updated">Updated 9 December 2026.</p>
       <p>
-        juststeps is a simple step counter for iPhone and Android. There is no account.
-        Step counts are stored on the device (UserDefaults / SharedPreferences).
-        This marketing site does not collect personal data beyond what a normal static host may log.
+        juststeps is a simple step counter for iPhone and Android: today’s steps, a daily goal,
+        a streak, a calendar, home-screen widgets, and optional import from Apple Health or
+        Health Connect. This policy covers this website and the juststeps apps. There is no account.
+        Questions go to
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>.
       </p>
+
+      <h2>Controller</h2>
+      <p>
+        The controller of personal data (where any processing occurs) is
+        <strong>Pawel Jadach</strong>. Contact:
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>.
+      </p>
+
       <h2>What stays on the device</h2>
-      <p>Today&rsquo;s step count and the day key used to reset it. No cloud sync in this version.</p>
+      <p>
+        Step counts, your daily goal, streak-related history, and calendar history are stored
+        locally on your phone (for example UserDefaults / App Group storage on iOS, and
+        SharedPreferences or equivalent local storage on Android). juststeps does not create an
+        account and does not operate an application backend that receives your steps.
+      </p>
+      <p>
+        Widgets read today’s step count from the same on-device storage. Nothing is uploaded for
+        the widget to work.
+      </p>
+
+      <h2>Motion, HealthKit, and Health Connect</h2>
+      <p>
+        On iPhone, juststeps can read steps from the device motion / pedometer APIs and, if you
+        allow it, from <strong>Apple Health (HealthKit)</strong>. Access is <strong>read-only</strong>:
+        the app does not write steps or other health data back to HealthKit.
+      </p>
+      <p>
+        On Android, juststeps can read steps from the device sensors and, if you allow it, from
+        <strong>Health Connect</strong> (<code>READ_STEPS</code> and related history read
+        permission). Access is <strong>read-only</strong>: the app does not write health data to
+        Health Connect.
+      </p>
+      <p>
+        Import from Health / Health Connect merges daily step totals into the local history on
+        your device. That merge stays on the device.
+      </p>
+
+      <h2>No login, no juststeps server, no sale of data</h2>
+      <p>
+        There is no sign-in. juststeps does not sell personal data, does not use advertising SDKs
+        in the apps, and does not send your step history to a juststeps server. We do not build a
+        user profile for marketing.
+      </p>
+
+      <h2>This website</h2>
+      <p>
+        These marketing, privacy, terms, support, and contact pages are static. They do not load
+        an analytics script from juststeps. The language switch only opens the English or Polish
+        page. The site is intended to be hosted on Vercel. The host may keep ordinary server logs
+        (such as an IP address and the page requested) to operate the service. juststeps does not
+        add an account or its own tracker on these pages.
+      </p>
+
+      <h2>Legal basis and retention (GDPR)</h2>
+      <p>
+        Where the GDPR applies, on-device processing of your step and goal data is based on your
+        use of the app and, for HealthKit / Health Connect, on the permission you grant in the
+        system settings (consent / permission). Hosting logs for this website, if any, are
+        processed as needed to provide and secure the site (legitimate interest of operating a
+        public website).
+      </p>
+      <p>
+        App data remains on your device until you delete the app or clear its data. Website host
+        logs follow the host’s retention practices.
+      </p>
+
+      <h2>Your rights (GDPR)</h2>
+      <p>
+        If the GDPR applies to you, you may have the right to access, rectify, erase, restrict
+        processing, object, and data portability, and the right to lodge a complaint with a
+        supervisory authority (in Poland: the President of the Personal Data Protection Office,
+        UODO). Because juststeps keeps app data on your device and has no user account server,
+        the practical way to erase app data is to delete the app or clear app storage on the
+        device. For questions about this website or this policy, email
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        juststeps is not directed at children under 13. It does not ask for a name or a date of
+        birth.
+      </p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, the date at the top changes with it.</p>
+
       <h2>Contact</h2>
-      <p>Questions: replace with a real support email before store launch.</p>
+      <p>
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>
+        · <a href="/contact/">Contact page</a>
+        · <a href="/support/">Support</a>
+      </p>
     </main>
+    <footer class="foot">
+      <div class="wrap">
+        <p class="legal">
+          <a href="/">Home</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+          <a href="/support/">Support</a>
+          <a href="/contact/">Contact</a>
+          <a data-cfg="APP_STORE_URL" data-cfg-as="href" href="https://apps.apple.com/">App Store</a>
+          <a data-cfg="PLAY_STORE_URL" data-cfg-as="href" href="https://play.google.com/store/apps/details?id=com.paweljadach.juststeps">Google Play</a>
+          <a data-cfg="CONTACT_EMAIL" data-cfg-as="mailto" href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>
+        </p>
+      </div>
+    </footer>
+    <script src="/site-config.js"></script>
+    <script src="/site.js"></script>
   </body>
 </html>

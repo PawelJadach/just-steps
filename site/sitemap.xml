@@ -1,35 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="/" />
-    <xhtml:link rel="alternate" hreflang="pl" href="/pl/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="/" />
+    <loc>https://just-steps-marketing.vercel.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/" />
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>/pl/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="/" />
-    <xhtml:link rel="alternate" hreflang="pl" href="/pl/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="/" />
+    <loc>https://just-steps-marketing.vercel.app/pl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/" />
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>/privacy/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="/privacy/" />
-    <xhtml:link rel="alternate" hreflang="pl" href="/pl/privacy/" />
+    <loc>https://just-steps-marketing.vercel.app/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
-    <loc>/pl/privacy/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="/privacy/" />
-    <xhtml:link rel="alternate" hreflang="pl" href="/pl/privacy/" />
+    <loc>https://just-steps-marketing.vercel.app/pl/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
-    <loc>/terms/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="/terms/" />
-    <xhtml:link rel="alternate" hreflang="pl" href="/pl/terms/" />
+    <loc>https://just-steps-marketing.vercel.app/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/terms/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/terms/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
-    <loc>/pl/terms/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="/terms/" />
-    <xhtml:link rel="alternate" hreflang="pl" href="/pl/terms/" />
+    <loc>https://just-steps-marketing.vercel.app/pl/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/terms/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/terms/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://just-steps-marketing.vercel.app/support/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/support/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/support/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/support/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://just-steps-marketing.vercel.app/pl/support/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/support/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/support/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/support/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://just-steps-marketing.vercel.app/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/contact/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/contact/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://just-steps-marketing.vercel.app/pl/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/contact/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/contact/" />
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>
