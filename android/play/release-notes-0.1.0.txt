@@ -1,0 +1,20 @@
+<pl-PL>
+juststeps 0.1.0 (build 1).
+
+• Licznik kroków z pierścieniem celu i dystansem
+• Kalendarz (tydzień / miesiąc) z lokalną historią
+• Import historii z Health Connect (tylko odczyt)
+• Widżet dzisiejszych kroków
+• Polski i angielski
+• Bez konta — dane tylko na telefonie
+</pl-PL>
+<en-US>
+juststeps 0.1.0 (build 1).
+
+• Step counter with goal ring and distance
+• Calendar (week / month) with local history
+• Import history from Health Connect (read-only)
+• Today’s steps widget
+• Polish and English
+• No account — data stays on your phone
+</en-US>

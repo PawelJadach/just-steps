@@ -24,13 +24,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -67,6 +65,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -78,9 +77,7 @@ import androidx.core.content.ContextCompat
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.text.NumberFormat
-import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
-import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.delay
 
@@ -128,7 +125,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class AppTab { Start, Stats, Calendar }
+private enum class AppTab { Start, Calendar }
 
 private sealed interface AppDestination {
     data object Tabs : AppDestination
@@ -174,13 +171,6 @@ private fun JuststepsApp(model: StepViewModel) {
                         NavigationBarItem(
                             selected = tab == 1,
                             onClick = { tab = 1 },
-                            icon = { Icon(Icons.Filled.BarChart, contentDescription = null) },
-                            label = { Text(stringResource(R.string.nav_stats), fontFamily = MontserratFamily) },
-                            colors = colors,
-                        )
-                        NavigationBarItem(
-                            selected = tab == 2,
-                            onClick = { tab = 2 },
                             icon = { Icon(Icons.Filled.CalendarMonth, contentDescription = null) },
                             label = { Text(stringResource(R.string.nav_calendar), fontFamily = MontserratFamily) },
                             colors = colors,
@@ -194,7 +184,6 @@ private fun JuststepsApp(model: StepViewModel) {
                             model = model,
                             onOpenSettings = { destination = AppDestination.Settings },
                         )
-                        AppTab.Stats -> StatsScreen(model)
                         AppTab.Calendar -> CalendarScreen(model)
                     }
                 }
@@ -214,8 +203,8 @@ private fun StartScreen(
     val goalStreak by model.goalStreak.collectAsState()
     val progress = if (goal > 0) (steps.toFloat() / goal).coerceIn(0f, 1f) else 0f
     val distanceKm = steps * 0.00072
-    val kcal = (steps * 0.055).toInt()
-    val formatted = NumberFormat.getIntegerInstance(Locale.forLanguageTag("pl-PL")).format(steps)
+    val locale = Locale.getDefault()
+    val formatted = NumberFormat.getIntegerInstance(locale).format(steps)
 
     Column(
         modifier = Modifier
@@ -231,7 +220,7 @@ private fun StartScreen(
             JuststepsWordmark(size = 16.sp)
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = "DASHBOARD",
+                text = stringResource(R.string.dashboard),
                 fontFamily = MontserratFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
@@ -338,7 +327,7 @@ private fun StartScreen(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = stringResource(R.string.goal_streak_days, goalStreak),
+                    text = pluralStringResource(R.plurals.goal_streak_days, goalStreak, goalStreak),
                     fontFamily = MontserratFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
@@ -349,29 +338,12 @@ private fun StartScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
+        StatCard(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            StatCard(
-                modifier = Modifier.weight(1f),
-                icon = { Icon(Icons.Filled.Map, null, tint = JustepsColor.energy) },
-                label = stringResource(R.string.distance),
-                value = String.format(Locale.US, "%.1f km", distanceKm),
-            )
-            StatCard(
-                modifier = Modifier.weight(1f),
-                icon = {
-                    Icon(
-                        Icons.Filled.LocalFireDepartment,
-                        null,
-                        tint = Color(0xFFFF8C33),
-                    )
-                },
-                label = stringResource(R.string.energy),
-                value = "$kcal kcal",
-            )
-        }
+            icon = { Icon(Icons.Filled.Map, null, tint = JustepsColor.energy) },
+            label = stringResource(R.string.distance),
+            value = stringResource(R.string.distance_km, distanceKm),
+        )
 
         if (isMock) {
             Spacer(modifier = Modifier.height(20.dp))
@@ -420,184 +392,6 @@ private fun StatCard(
             fontFamily = MontserratFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
-            color = JustepsColor.ink,
-        )
-    }
-}
-
-@Composable
-private fun StatsScreen(model: StepViewModel) {
-    val stats by model.weekStats.collectAsState()
-    val pl = Locale.forLanguageTag("pl-PL")
-    val number = NumberFormat.getIntegerInstance(pl)
-    val days = StatsCalculations.lastSevenDays(java.time.LocalDate.now())
-    val maxBar = max(1, stats.sevenDaySteps.maxOrNull() ?: 1)
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.nav_stats),
-            fontFamily = MontserratFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
-            color = JustepsColor.ink,
-        )
-
-        if (!stats.hasHistory) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(JustepsColor.panel, RoundedCornerShape(18.dp))
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.stats_empty_title),
-                    fontFamily = MontserratFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = JustepsColor.ink,
-                )
-                Text(
-                    text = stringResource(R.string.stats_empty_body),
-                    fontFamily = MontserratFamily,
-                    fontSize = 14.sp,
-                    color = JustepsColor.muted,
-                )
-            }
-            return
-        }
-
-        MetricBlock(
-            label = stringResource(R.string.stats_today),
-            value = number.format(stats.todaySteps),
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(JustepsColor.panel, RoundedCornerShape(18.dp))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.stats_week_chart),
-                fontFamily = MontserratFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 11.sp,
-                letterSpacing = 1.sp,
-                color = JustepsColor.muted,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(156.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                stats.sevenDaySteps.forEachIndexed { index, value ->
-                    val fraction = if (value == 0) 0.04f else (value.toFloat() / maxBar).coerceIn(0.08f, 1f)
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxHeight(),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(18.dp)
-                                .weight(1f),
-                            contentAlignment = Alignment.BottomCenter,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .fillMaxHeight(fraction)
-                                    .background(
-                                        if (value == 0) JustepsColor.ringTrack else JustepsColor.energy,
-                                        RoundedCornerShape(6.dp),
-                                    ),
-                            )
-                        }
-                        Text(
-                            text = days[index].dayOfWeek.getDisplayName(JavaTextStyle.NARROW, pl),
-                            fontFamily = MontserratFamily,
-                            fontSize = 11.sp,
-                            color = JustepsColor.muted,
-                        )
-                    }
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            MetricBlock(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.stats_average),
-                value = number.format(stats.averagePerDay),
-            )
-            MetricBlock(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.stats_best),
-                value = number.format(stats.bestDaySteps),
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            MetricBlock(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.stats_week_total),
-                value = number.format(stats.weekTotal),
-            )
-            MetricBlock(
-                modifier = Modifier.weight(1f),
-                label = stringResource(R.string.stats_seria),
-                value = stringResource(R.string.stats_streak_value, stats.goalStreak),
-            )
-        }
-
-        MetricBlock(
-            label = stringResource(R.string.stats_longest_seria),
-            value = stringResource(R.string.stats_streak_value, stats.longestGoalStreak),
-        )
-    }
-}
-
-@Composable
-private fun MetricBlock(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .background(JustepsColor.panel, RoundedCornerShape(18.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            text = label,
-            fontFamily = MontserratFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 10.sp,
-            letterSpacing = 1.sp,
-            color = JustepsColor.muted,
-        )
-        Text(
-            text = value,
-            fontFamily = MontserratFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
             color = JustepsColor.ink,
         )
     }

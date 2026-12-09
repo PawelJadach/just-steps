@@ -40,7 +40,7 @@ class StepViewModel(application: Application) : AndroidViewModel(application), S
     private val _isMock = MutableStateFlow(false)
     val isMock: StateFlow<Boolean> = _isMock.asStateFlow()
 
-    private val _statusLabel = MutableStateFlow("Ładowanie…")
+    private val _statusLabel = MutableStateFlow(application.getString(R.string.status_loading))
     val statusLabel: StateFlow<String> = _statusLabel.asStateFlow()
 
     private val _dailyGoal = MutableStateFlow(StatsCalculations.DEFAULT_GOAL)
