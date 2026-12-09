@@ -4,24 +4,41 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101114" />
-    <meta name="description" content="Szkic polityki prywatności juststeps." />
+    <meta name="description" content="Polityka prywatności juststeps: dane o krokach tylko na urządzeniu. HealthKit i Health Connect tylko do odczytu. Bez logowania, bez serwera, bez sprzedaży danych." />
+    <meta name="robots" content="index, follow" />
     <title>Polityka prywatności — juststeps</title>
+    <link rel="canonical" href="https://just-steps-marketing.vercel.app/pl/privacy/" />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="en" href="/privacy/" />
-    <link rel="alternate" hreflang="pl" href="/pl/privacy/" />
+    <link rel="alternate" hreflang="en" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <link rel="alternate" hreflang="pl" href="https://just-steps-marketing.vercel.app/pl/privacy/" />
+    <link rel="alternate" hreflang="x-default" href="https://just-steps-marketing.vercel.app/privacy/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="juststeps" />
+    <meta property="og:title" content="Polityka prywatności — juststeps" />
+    <meta property="og:description" content="Polityka prywatności juststeps: dane o krokach tylko na urządzeniu. HealthKit i Health Connect tylko do odczytu. Bez logowania, bez serwera, bez sprzedaży danych." />
+    <meta property="og:url" content="https://just-steps-marketing.vercel.app/pl/privacy/" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://just-steps-marketing.vercel.app/logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Polityka prywatności — juststeps" />
+    <meta name="twitter:description" content="Polityka prywatności juststeps: dane o krokach tylko na urządzeniu. HealthKit i Health Connect tylko do odczytu. Bez logowania, bez serwera, bez sprzedaży danych." />
+    <meta name="twitter:image" content="https://just-steps-marketing.vercel.app/logo.png" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <a class="skip" href="#main">Przejdź do treści</a>
     <header class="top">
       <div class="wrap top-bar">
-                <a class="brand" href="/pl/">
+        <a class="brand" href="/pl/">
           <img class="brand-mark" src="/logo-mark.png" alt="" width="64" height="64" />
           <span class="wordmark"><span class="just">just</span><span class="steps">steps</span></span>
         </a>
         <nav class="nav" aria-label="Strony">
           <a href="/pl/privacy/" aria-current="page">Prywatność</a>
           <a href="/pl/terms/">Regulamin</a>
+          <a href="/pl/support/">Wsparcie</a>
+          <a href="/pl/contact/">Kontakt</a>
         </nav>
         <nav class="lang" aria-label="Język">
           <a href="/privacy/" hreflang="en" lang="en">EN</a>
@@ -30,17 +47,124 @@
       </div>
     </header>
     <main id="main" class="doc wrap">
+      <p class="kicker">Do publikacji</p>
       <h1>Polityka prywatności</h1>
-      <p class="updated">Szkic — aktualizacja 26 listopada 2026.</p>
+      <p class="updated">Aktualizacja: 9 grudnia 2026.</p>
       <p>
-        juststeps to prosty licznik kroków na iPhone i Androida. Nie ma kont.
-        Liczba kroków jest zapisywana na urządzeniu (UserDefaults / SharedPreferences).
-        Ta strona marketingowa nie zbiera danych osobowych poza ewentualnymi logami hostingu.
+        juststeps to prosty licznik kroków na iPhone’a i Androida: dzisiejsze kroki, cel dzienny,
+        seria, kalendarz, widżety oraz opcjonalny import z Apple Zdrowie albo Health Connect.
+        Ta polityka obejmuje tę stronę i aplikacje juststeps. Konta nie ma. Pytania:
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>.
       </p>
+
+      <h2>Administrator</h2>
+      <p>
+        Administratorem danych osobowych (w zakresie, w jakim dochodzi do przetwarzania) jest
+        <strong>Paweł Jadach</strong>. Kontakt:
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>.
+      </p>
+
       <h2>Co zostaje na urządzeniu</h2>
-      <p>Dzisiejsza liczba kroków i klucz dnia do resetu. W tej wersji nie ma synchronizacji w chmurze.</p>
+      <p>
+        Liczba kroków, cel dzienny, historia związana z serią oraz historia kalendarza są
+        przechowywane lokalnie na telefonie (np. UserDefaults / App Group na iOS oraz
+        SharedPreferences lub równoważna pamięć lokalna na Androidzie). juststeps nie zakłada
+        konta i nie prowadzi backendu aplikacji, który odbierałby Twoje kroki.
+      </p>
+      <p>
+        Widżety odczytują dzisiejszą liczbę kroków z tej samej pamięci na urządzeniu. Nic nie jest
+        wysyłane, żeby widżet działał.
+      </p>
+
+      <h2>Ruch, HealthKit i Health Connect</h2>
+      <p>
+        Na iPhonie juststeps może odczytywać kroki z API ruchu / krokomierza oraz — jeśli
+        pozwolisz — z <strong>Apple Zdrowie (HealthKit)</strong>. Dostęp jest
+        <strong>tylko do odczytu</strong>: aplikacja nie zapisuje kroków ani innych danych
+        zdrowotnych z powrotem do HealthKit.
+      </p>
+      <p>
+        Na Androidzie juststeps może odczytywać kroki z sensorów urządzenia oraz — jeśli
+        pozwolisz — z <strong>Health Connect</strong> (uprawnienie <code>READ_STEPS</code> i
+        powiązany odczyt historii). Dostęp jest <strong>tylko do odczytu</strong>: aplikacja nie
+        zapisuje danych zdrowotnych do Health Connect.
+      </p>
+      <p>
+        Import z Zdrowia / Health Connect scala dzienne sumy kroków z lokalną historią na
+        urządzeniu. Ta scalona historia zostaje na urządzeniu.
+      </p>
+
+      <h2>Bez logowania, bez serwera juststeps, bez sprzedaży danych</h2>
+      <p>
+        Nie ma logowania. juststeps nie sprzedaje danych osobowych, nie używa SDK reklamowych w
+        aplikacjach i nie wysyła historii kroków na serwer juststeps. Nie budujemy profilu
+        użytkownika do marketingu.
+      </p>
+
+      <h2>Ta strona</h2>
+      <p>
+        Strony marketingowe, polityki, regulaminu, wsparcia i kontaktu są statyczne. Nie ładują
+        skryptu analityki juststeps. Przełącznik języka tylko otwiera stronę po angielsku albo po
+        polsku. Strona jest przeznaczona do hostingu na Vercelu. Host może prowadzić zwykłe logi
+        serwera (np. adres IP i żądaną stronę), żeby usługa działała. juststeps nie dodaje tu
+        konta ani własnego licznika.
+      </p>
+
+      <h2>Podstawa prawna i retencja (RODO)</h2>
+      <p>
+        Gdy ma zastosowanie RODO, przetwarzanie danych o krokach i celu na urządzeniu opiera się
+        na korzystaniu z aplikacji, a w przypadku HealthKit / Health Connect — na zgodzie /
+        uprawnieniu nadanym w ustawieniach systemu. Ewentualne logi hostingu tej strony są
+        przetwarzane w zakresie potrzebnym do utrzymania i zabezpieczenia witryny (prawnie
+        uzasadniony interes prowadzenia publicznej strony).
+      </p>
+      <p>
+        Dane w aplikacji pozostają na urządzeniu do usunięcia aplikacji albo wyczyszczenia jej
+        danych. Logi hosta strony podlegają zasadom retencji hosta.
+      </p>
+
+      <h2>Twoje prawa (RODO)</h2>
+      <p>
+        Jeśli masz prawa wynikające z RODO, możesz m.in. żądać dostępu, sprostowania, usunięcia,
+        ograniczenia przetwarzania, sprzeciwu i przenoszenia danych oraz złożyć skargę do organu
+        nadzorczego (w Polsce: Prezes Urzędu Ochrony Danych Osobowych, UODO). Ponieważ juststeps
+        trzyma dane aplikacji na urządzeniu i nie ma serwera kont użytkowników, praktycznym
+        sposobem usunięcia danych aplikacji jest usunięcie aplikacji albo wyczyszczenie jej
+        pamięci na urządzeniu. W sprawach tej strony lub tej polityki napisz na
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>.
+      </p>
+
+      <h2>Dzieci</h2>
+      <p>
+        juststeps nie jest skierowany do dzieci poniżej 13. roku życia. Nie pyta o imię ani o
+        datę urodzenia.
+      </p>
+
+      <h2>Zmiany</h2>
+      <p>Gdy ta polityka się zmieni, zmieni się też data u góry.</p>
+
       <h2>Kontakt</h2>
-      <p>Przed publikacją w sklepach uzupełnij prawdziwy adres e-mail wsparcia.</p>
+      <p>
+        <a href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>
+        · <a href="/pl/contact/">Strona kontaktu</a>
+        · <a href="/pl/support/">Wsparcie</a>
+      </p>
     </main>
+    <footer class="foot">
+      <div class="wrap">
+        <p class="legal">
+          <a href="/pl/">Strona główna</a>
+          <a href="/pl/privacy/">Prywatność</a>
+          <a href="/pl/terms/">Regulamin</a>
+          <a href="/pl/support/">Wsparcie</a>
+          <a href="/pl/contact/">Kontakt</a>
+          <a data-cfg="APP_STORE_URL" data-cfg-as="href" href="https://apps.apple.com/">App Store</a>
+          <a data-cfg="PLAY_STORE_URL" data-cfg-as="href" href="https://play.google.com/store/apps/details?id=com.paweljadach.juststeps">Google Play</a>
+          <a data-cfg="CONTACT_EMAIL" data-cfg-as="mailto" href="mailto:pawel.jadach.96@gmail.com">pawel.jadach.96@gmail.com</a>
+        </p>
+      </div>
+    </footer>
+    <script src="/site-config.js"></script>
+    <script src="/site.js"></script>
   </body>
 </html>
