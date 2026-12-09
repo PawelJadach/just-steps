@@ -1,56 +1,62 @@
 import SwiftUI
 
-private enum CalendarMode: String, CaseIterable, Identifiable {
-    case week = "Tydzień"
-    case month = "Miesiąc"
-    var id: String { rawValue }
+private enum CalendarMode: CaseIterable, Identifiable {
+    case week, month
+    var id: String { title }
+    var title: String {
+        switch self {
+        case .week: String(localized: "calendar_week")
+        case .month: String(localized: "calendar_month")
+        }
+    }
 }
 
 struct CalendarTab: View {
     @EnvironmentObject private var steps: StepStore
+    @Environment(\.locale) private var locale
     @State private var mode: CalendarMode = .week
     @State private var anchor = Date()
     @State private var selectedDay: CalendarDayInfo?
 
-    private var polishCalendar: Calendar {
+    private var appCalendar: Calendar {
         var cal = Calendar.current
-        cal.locale = Locale(identifier: "pl_PL")
+        cal.locale = locale
         cal.firstWeekday = 2
         return cal
     }
 
     private var monthTitleFormatter: DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
+        f.locale = locale
         f.dateFormat = "LLLL yyyy"
         return f
     }
 
     private var weekRangeFormatter: DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
+        f.locale = locale
         f.dateFormat = "d MMM"
         return f
     }
 
     private var weekdaySymbols: [String] {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
-        // firstWeekday=2 → rotate so Monday is first
-        let symbols = f.veryShortWeekdaySymbols ?? ["P", "W", "Ś", "C", "P", "S", "N"]
+        f.locale = locale
+        let symbols = f.veryShortWeekdaySymbols ?? ["M", "T", "W", "T", "F", "S", "S"]
+        // Rotate so Monday is first (Calendar firstWeekday = 2).
         return Array(symbols[1...]) + [symbols[0]]
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("Kalendarz")
+                Text(String(localized: "calendar_title"))
                     .font(JustepsFont.bold(28))
                     .foregroundStyle(JustepsColor.ink)
 
-                Picker("Zakres", selection: $mode) {
+                Picker(String(localized: "calendar_range"), selection: $mode) {
                     ForEach(CalendarMode.allCases) { item in
-                        Text(item.rawValue).tag(item)
+                        Text(item.title).tag(item)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -72,13 +78,11 @@ struct CalendarTab: View {
         }
     }
 
-    // MARK: - Week
-
     private var weekDays: [CalendarDayInfo] {
         CalendarStats.weekDays(
             containing: anchor,
             history: steps.history,
-            calendar: polishCalendar,
+            calendar: appCalendar,
             dayKey: steps.dayKey(for:)
         )
     }
@@ -134,19 +138,17 @@ struct CalendarTab: View {
                 }
             }
 
-            Text("Suma tygodnia: \(total.formatted(.number.grouping(.automatic)))")
+            Text(String(localized: "week_total \(total.formatted(.number.grouping(.automatic)))"))
                 .font(JustepsFont.bold(14))
                 .foregroundStyle(JustepsColor.ink)
         }
     }
 
-    // MARK: - Month
-
     private var monthCells: [CalendarDayInfo] {
         CalendarStats.monthGrid(
             containing: anchor,
             history: steps.history,
-            calendar: polishCalendar,
+            calendar: appCalendar,
             dayKey: steps.dayKey(for:)
         )
     }
@@ -185,7 +187,7 @@ struct CalendarTab: View {
                 }
             }
 
-            Text("Suma miesiąca: \(total.formatted(.number.grouping(.automatic)))")
+            Text(String(localized: "month_total \(total.formatted(.number.grouping(.automatic)))"))
                 .font(JustepsFont.bold(14))
                 .foregroundStyle(JustepsColor.ink)
         }
@@ -203,10 +205,10 @@ struct CalendarTab: View {
         }()
 
         return VStack(spacing: 2) {
-            Text("\(polishCalendar.component(.day, from: day.date))")
+            Text("\(appCalendar.component(.day, from: day.date))")
                 .font(JustepsFont.bold(11))
                 .foregroundStyle(day.isInFocusedMonth ? JustepsColor.muted : JustepsColor.muted.opacity(0.35))
-            Text(day.hasData && day.isInFocusedMonth ? CalendarStats.compactSteps(day.steps) : " ")
+            Text(day.hasData && day.isInFocusedMonth ? CalendarStats.compactSteps(day.steps, locale: locale) : " ")
                 .font(JustepsFont.bold(11))
                 .foregroundStyle(textColor)
                 .lineLimit(1)
@@ -220,19 +222,19 @@ struct CalendarTab: View {
         )
     }
 
-    // MARK: - Shared
-
     private func dayDetail(_ day: CalendarDayInfo) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(detailTitle(day.date))
                 .font(JustepsFont.bold(14))
                 .foregroundStyle(JustepsColor.ink)
             if let record = day.record {
-                Text("\(record.steps.formatted(.number.grouping(.automatic))) / \(record.goal.formatted(.number.grouping(.automatic))) kroków")
+                let stepsText = record.steps.formatted(.number.grouping(.automatic))
+                let goalText = record.goal.formatted(.number.grouping(.automatic))
+                Text(String(localized: "steps_over_goal \(stepsText) \(goalText)"))
                     .font(JustepsFont.regular(14))
                     .foregroundStyle(record.steps >= max(record.goal, 1) ? JustepsColor.energy : JustepsColor.muted)
             } else {
-                Text("Brak danych dla tego dnia.")
+                Text(String(localized: "no_data_for_day"))
                     .font(JustepsFont.regular(14))
                     .foregroundStyle(JustepsColor.muted)
             }
@@ -270,14 +272,14 @@ struct CalendarTab: View {
     }
 
     private func shiftWeek(_ delta: Int) {
-        if let next = polishCalendar.date(byAdding: .day, value: 7 * delta, to: anchor) {
+        if let next = appCalendar.date(byAdding: .day, value: 7 * delta, to: anchor) {
             anchor = next
             selectedDay = nil
         }
     }
 
     private func shiftMonth(_ delta: Int) {
-        if let next = polishCalendar.date(byAdding: .month, value: delta, to: anchor) {
+        if let next = appCalendar.date(byAdding: .month, value: delta, to: anchor) {
             anchor = next
             selectedDay = nil
         }
@@ -290,21 +292,21 @@ struct CalendarTab: View {
 
     private func weekdayName(_ date: Date) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
+        f.locale = locale
         f.dateFormat = "EE"
         return f.string(from: date).replacingOccurrences(of: ".", with: "")
     }
 
     private func dayNumber(_ date: Date) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
+        f.locale = locale
         f.dateFormat = "d.MM"
         return f.string(from: date)
     }
 
     private func detailTitle(_ date: Date) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "pl_PL")
+        f.locale = locale
         f.dateFormat = "EEEE, d MMMM yyyy"
         return f.string(from: date).capitalized
     }

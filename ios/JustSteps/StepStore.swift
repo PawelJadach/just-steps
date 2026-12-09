@@ -19,9 +19,10 @@ final class StepStore: ObservableObject {
     @Published private(set) var history: [String: DayRecord] = [:]
     @Published private(set) var dailyGoal: Int = StepStore.defaultGoal
     @Published private(set) var isMock: Bool = false
-    @Published private(set) var statusLabel: String = "Ładowanie…"
+    @Published private(set) var statusLabel: String = String(localized: "status_loading")
     @Published private(set) var healthImportBusy = false
     @Published private(set) var healthImportMessage: String?
+    @Published private(set) var healthImportSucceeded = false
 
     private let pedometer = CMPedometer()
     private let healthProvider: HealthStepsProviding
@@ -61,7 +62,7 @@ final class StepStore: ObservableObject {
     func onForeground() {
         if CMPedometer.isStepCountingAvailable() {
             isMock = false
-            statusLabel = "Pedometr (Core Motion)"
+            statusLabel = String(localized: "status_pedometer")
             refreshLastSevenDaysFromPedometer()
             startLiveUpdatesIfNeeded()
         } else {
@@ -78,7 +79,8 @@ final class StepStore: ObservableObject {
             return outcome
         }
         healthImportBusy = true
-        healthImportMessage = "Importowanie…"
+        healthImportSucceeded = false
+        healthImportMessage = String(localized: "health_importing")
         defer { healthImportBusy = false }
 
         let granted = await healthProvider.requestReadAccess()
@@ -134,15 +136,20 @@ final class StepStore: ObservableObject {
     private func message(for outcome: HealthImportOutcome) -> String {
         switch outcome {
         case .imported(let days):
-            return "Zaimportowano \(days) dni"
+            healthImportSucceeded = true
+            return String(localized: "health_imported \(days)")
         case .denied:
-            return "Brak dostępu do Zdrowia. Włącz odczyt kroków w Ustawieniach iPhone’a → Zdrowie → Udostępnianie danych."
+            healthImportSucceeded = false
+            return String(localized: "health_denied")
         case .unavailable:
-            return "Zdrowie nie jest dostępne na tym urządzeniu."
+            healthImportSucceeded = false
+            return String(localized: "health_unavailable")
         case .noData:
-            return "Brak danych o krokach w Zdrowiu (albo odczyt został wyłączony)."
+            healthImportSucceeded = false
+            return String(localized: "health_no_data")
         case .failed(let message):
-            return "Import nieudany: \(message)"
+            healthImportSucceeded = false
+            return String(localized: "health_failed \(message)")
         }
     }
 
@@ -150,7 +157,7 @@ final class StepStore: ObservableObject {
         guard isMock else { return }
         todaySteps = max(0, todaySteps + delta)
         persistToday(todaySteps)
-        statusLabel = "Tryb demo/mock — zapis lokalny"
+        statusLabel = String(localized: "status_mock_saved")
     }
 
     func setDailyGoal(_ value: Int) {
@@ -191,7 +198,7 @@ final class StepStore: ObservableObject {
 
     private func startMockIfNeeded() {
         isMock = true
-        statusLabel = "Brak pedometru — tryb demo/mock"
+        statusLabel = String(localized: "status_mock")
         if todaySteps == 0 {
             todaySteps = 7_524
             persistToday(todaySteps)
@@ -206,7 +213,7 @@ final class StepStore: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 if let error {
-                    self.statusLabel = "Błąd pedometru: \(error.localizedDescription)"
+                    self.statusLabel = String(localized: "status_pedometer_error \(error.localizedDescription)")
                     self.isMock = true
                     return
                 }

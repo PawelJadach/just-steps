@@ -68,7 +68,7 @@ struct JustStepsWidgetView: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
 
-            Text("kroki")
+            Text(String(localized: "widget_steps"))
                 .font(labelFont)
                 .foregroundStyle(Color(red: 166 / 255, green: 169 / 255, blue: 176 / 255))
         }
@@ -77,7 +77,7 @@ struct JustStepsWidgetView: View {
             Color(red: 16 / 255, green: 17 / 255, blue: 20 / 255)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(formatted(entry.steps)) kroków dzisiaj")
+        .accessibilityLabel(String(localized: "widget_a11y \(formatted(entry.steps))"))
     }
 
     private func formatted(_ value: Int) -> String {
@@ -96,7 +96,7 @@ struct JustStepsWidget: Widget {
             JustStepsWidgetView(entry: entry)
         }
         .configurationDisplayName("juststeps")
-        .description("Dzisiejsza liczba kroków.")
+        .description(String(localized: "widget_description"))
         .supportedFamilies([.systemSmall])
     }
 }

@@ -86,9 +86,12 @@ final class CalendarStatsTests: XCTestCase {
     }
 
     func testCompactStepsFormatting() {
-        XCTAssertEqual(CalendarStats.compactSteps(999), "999")
-        XCTAssertEqual(CalendarStats.compactSteps(1_000), "1k")
-        XCTAssertEqual(CalendarStats.compactSteps(8_200), "8,2k")
-        XCTAssertEqual(CalendarStats.compactSteps(12_000), "12k")
+        let pl = Locale(identifier: "pl_PL")
+        let en = Locale(identifier: "en_US")
+        XCTAssertEqual(CalendarStats.compactSteps(999, locale: pl), "999")
+        XCTAssertEqual(CalendarStats.compactSteps(1_000, locale: pl), "1k")
+        XCTAssertEqual(CalendarStats.compactSteps(8_200, locale: pl), "8,2k")
+        XCTAssertEqual(CalendarStats.compactSteps(8_200, locale: en), "8.2k")
+        XCTAssertEqual(CalendarStats.compactSteps(12_000, locale: en), "12k")
     }
 }

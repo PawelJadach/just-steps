@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "pl",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "juststeps" } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "juststeps" } }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app reads your steps from Health to fill in history. Data stays on your phone." } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Aplikacja odczytuje Twoje kroki z Zdrowia, aby uzupełnić historię. Dane zostają na telefonie." } }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "juststeps uses device motion to count your steps." } },
+        "pl" : { "stringUnit" : { "state" : "translated", "value" : "juststeps używa ruchu urządzenia, żeby liczyć Twoje kroki." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

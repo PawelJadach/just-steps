@@ -85,12 +85,16 @@ enum CalendarStats {
         days.filter(\.isInFocusedMonth).reduce(0) { $0 + $1.steps }
     }
 
-    /// Compact Polish-style step label, e.g. `8200` → `8,2k`, `999` → `999`.
-    static func compactSteps(_ steps: Int) -> String {
+    /// Compact step label, e.g. `8200` → `8.2k` / `8,2k` by locale, `999` → `999`.
+    static func compactSteps(_ steps: Int, locale: Locale = .current) -> String {
         if steps < 1_000 { return "\(steps)" }
         let thousands = Double(steps) / 1_000.0
-        let formatted = String(format: "%.1f", thousands).replacingOccurrences(of: ".", with: ",")
-        let trimmed = formatted.hasSuffix(",0") ? String(formatted.dropLast(2)) : formatted
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = 1
+        formatter.numberStyle = .decimal
+        let trimmed = formatter.string(from: NSNumber(value: thousands)) ?? String(format: "%.1f", thousands)
         return "\(trimmed)k"
     }
 
